@@ -4,8 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
-<title>قائمة مشتريات الشقة</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🛒%3C/text%3E%3C/svg%3E">
+<title>Cart Mate</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20108%20108%22%3E%3Crect%20width%3D%22108%22%20height%3D%22108%22%20rx%3D%2224%22%20fill%3D%22%230f766e%22%2F%3E%3Cpath%20d%3D%22M26%2034h9l8%2032h34l6-22H39%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2277%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2277%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M51%2054l7%206%2012-11%22%20fill%3D%22none%22%20stroke%3D%22%23fde68a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20108%20108%22%3E%3Crect%20width%3D%22108%22%20height%3D%22108%22%20rx%3D%2224%22%20fill%3D%22%230f766e%22%2F%3E%3Cpath%20d%3D%22M26%2034h9l8%2032h34l6-22H39%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2277%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2277%22%20r%3D%225%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M51%2054l7%206%2012-11%22%20fill%3D%22none%22%20stroke%3D%22%23fde68a%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<meta name="apple-mobile-web-app-title" content="Cart Mate">
+<meta name="application-name" content="Cart Mate">
 <style>
 :root[data-theme=dark]{--bg:#121413;--card:#1c1f1e;--ink:#eceae5;--muted:#9c9a94;--line:#2c302e;--brand:#2dd4bf;--brand-soft:#16302c;--accent:#fb923c;--chk:#2dd4bf;--shadow:none}
 :root{
@@ -132,6 +135,14 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .pill.on{color:var(--brand);border-color:var(--brand)}.pill.err{color:#c2410c;border-color:#c2410c}
 .linkbox{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:.82rem;word-break:break-all;margin:8px 0;text-align:left}
 #syncBox p{margin:6px 0}
+.srch{flex:0 0 auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-size:.95rem;cursor:pointer;padding:0;line-height:1}
+.slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sl{display:flex;flex-direction:column;gap:2px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
+.sl b{font-size:.95rem}.sl span{font-size:.75rem;color:var(--muted)}.sl.map{border-style:dashed}
+.csheet{max-width:420px}.csheet h2{font-size:1.05rem;line-height:1.6}
+.danger{background:#c2410c!important}
+.credit{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 16px 18px}
+.credit a{color:var(--brand);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .attr{font-size:.75rem;color:var(--muted);margin:6px 0 0}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;opacity:0;transition:.25s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -143,7 +154,7 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
   <div class="wrap">
     <div class="top">
       <div>
-        <h1>🛒 قائمة مشتريات الشقة</h1>
+        <h1>🛒 Cart Mate</h1>
         <div class="sub">اختر ما تحتاجه، حدّد الكمية، ثم أنشئ رسالة المشتريات</div>
         <button class="pill off" id="syncPill" type="button">⚪ قائمة على هذا الجهاز فقط</button>
       </div>
@@ -160,6 +171,7 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 </header>
 
 <main class="wrap" id="main"></main>
+<footer class="credit" dir="ltr">Created by <a href="https://www.linkedin.com/in/ali-almutleeg-4b5b35156/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> Ali H. Almutleeg</a></footer>
 
 <div class="bar">
   <div class="wrap">
@@ -217,6 +229,23 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
       <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
     </div>
     <div id="syncBox"></div>
+  </div>
+</div>
+<div class="modal" id="storeModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🔍 ابحث عن <span id="storeQ"></span></h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <p class="sub" style="margin:4px 0 10px">اختر المتجر، ويفتح لك نتائج البحث في موقعه أو تطبيقه.</p>
+    <div id="storeList" class="slist"></div>
+  </div>
+</div>
+<div class="modal" id="confirmModal">
+  <div class="sheet csheet">
+    <h2 id="confirmMsg"></h2>
+    <p class="sub" id="confirmSub"></p>
+    <div class="acts"><button class="ghost" id="confirmNo">إلغاء</button><button class="primary danger" id="confirmYes">نعم</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -343,6 +372,7 @@ function itemHTML(c,n,nq){
   if(nq){const i=norm(n).indexOf(nq);if(i>=0)label=esc(n.slice(0,i))+'<span class="hl">'+esc(n.slice(i,i+nq.length))+'</span>'+esc(n.slice(i+nq.length))}
   return `<div class="it${v?" sel":""}${isC?" custom":""}" data-k="${esc(k)}">
     <label><input type="checkbox"${v?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}</span></label>
+    <button class="srch" type="button" aria-label="ابحث في المتاجر" title="ابحث في المتاجر">🔍</button>
     ${qtyHTML(c,n,v)}${exHTML(c,n,v)}</div>`;
 }
 function render(){
@@ -425,7 +455,8 @@ function renderShop(){
   $("#total").textContent=all;$("#catsUsed").textContent=`· اشتريت ${done}`;
 }
 $("#shopBtn").addEventListener("click",()=>{state.shop=!state.shop;save();window.scrollTo(0,0);render();$("#shopBtn").textContent=state.shop?"↩ القائمة":"🛍️ وضع التسوق"});
-$("#doneClear").addEventListener("click",()=>{let n=0;for(const k in state.sel)if(state.sel[k].done){delete state.sel[k];n++}save();render();toast(n?`انحذف ${n} صنف مشترى من القائمة`:"ما فيه أصناف مشتراة")});
+$("#doneClear").addEventListener("click",async()=>{const cnt=Object.values(state.sel).filter(v=>v.done).length;if(!cnt){toast("ما فيه أصناف مشتراة");return}
+  if(!await askConfirm(`تحذف ${cnt} صنف اشتريته من القائمة؟`,"نعم، احذف"))return;let n=0;for(const k in state.sel)if(state.sel[k].done){delete state.sel[k];n++}save();render();toast(n?`انحذف ${n} صنف مشترى من القائمة`:"ما فيه أصناف مشتراة")});
 $("#doneReset").addEventListener("click",()=>{for(const k in state.sel)delete state.sel[k].done;save();render()});
 
 /* ---------- events (list mode) ---------- */
@@ -470,16 +501,17 @@ $("#toggleAll").addEventListener("click",e=>{
 });
 function armed(btn,label,fn){if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;btn.classList.remove("warn");fn();return}
   btn.dataset.arm=1;btn.textContent="تأكيد؟";btn.classList.add("warn");setTimeout(()=>{if(btn.isConnected&&btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;btn.classList.remove("warn")}},3000)}
-$("#clearBtn").addEventListener("click",e=>{
+$("#clearBtn").addEventListener("click",async()=>{
   if(!selCount()){toast("لا توجد اختيارات");return}
-  armed(e.currentTarget,"مسح",()=>{state.sel={};save();render();toast("تم مسح الاختيارات")});
+  if(await askConfirm(`متأكد تبي تمسح كل الأصناف المختارة (${selCount()} صنف)؟`,"نعم، امسح الكل",sync.code?"المسح بيطبق على القائمة المشتركة عند الكل.":""))
+    {state.sel={};save();render();toast("تم مسح الاختيارات")}
 });
 
 /* ---------- message ---------- */
 function buildMsg(){
   const showQ=$("#optQty").checked,num=$("#optNum").checked,box=$("#optBox").checked,byS=$("#optBy").value==="store";
   const ds=new Date().toLocaleDateString("ar-SA-u-ca-gregory",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-  let out=`🛒 *قائمة مشتريات الشقة*\n📅 ${ds}\n`,i=0;
+  let out=`🛒 *Cart Mate — قائمة المشتريات*\n📅 ${ds}\n`,i=0;
   const line=(c,n)=>{i++;const v=state.sel[itemKey(c.id,n)];const pre=box?"☐ ":num?`${i}. `:"• ";return `${pre}${n}${showQ?` — ${qtyStr(c,n,v)}`:""}${extraStr(c,n,v)}\n`};
   if(byS){
     byStore().forEach((g,idx)=>{const st=STORES[g.pid];out+=`\n${g.ems.join("")} *${idx+1}) ${st.n}* — ${st.a} (${g.items.length})\n`;g.items.forEach(({c,n})=>out+=line(c,n))});
@@ -546,11 +578,49 @@ $("#listsBox").addEventListener("click",e=>{
   const a=b.dataset.a;
   if(a==="open"){state.sel=scaleSel(L.sel,m);save();render();$("#listsModal").classList.remove("open");toast(`فتحت «${nm}»${m!==1?` × ${m}`:""}`)}
   else if(a==="merge"){const add=scaleSel(L.sel,m);for(const k in add){if(!state.sel[k])state.sel[k]=add[k];else{const [cid,...r]=k.split("|"),n=r.join("|");if(modeOf(cid,n)==="w")state.sel[k].u=kgLabel(kgOf(state.sel[k].u)+kgOf(add[k].u));else state.sel[k].q+=add[k].q}}save();render();$("#listsModal").classList.remove("open");toast("تم الدمج")}
-  else if(a==="upd"){if(!selCount()){toast("القائمة الحالية فاضية");return}armed(b,"تحديث بالحالية",()=>{L.sel=scaleSel(state.sel,1);L.t=Date.now();save();renderLists();toast("تم التحديث")})}
-  else if(a==="del")armed(b,"حذف",()=>{delete state.lists[nm];save();renderLists()});
+  else if(a==="upd"){if(!selCount()){toast("القائمة الحالية فاضية");return}askConfirm(`تستبدل محتوى «${nm}» بالاختيارات الحالية؟`,"نعم، حدّث").then(ok=>{if(ok){L.sel=scaleSel(state.sel,1);L.t=Date.now();save();renderLists();toast("تم التحديث")}})}
+  else if(a==="del")askConfirm(`تحذف القائمة المحفوظة «${nm}»؟`,"نعم، احذف").then(ok=>{if(ok){delete state.lists[nm];save();renderLists()}});
 });
 $("#multCur").addEventListener("click",()=>{const m=+$("#mult").value||1;if(m===1){toast("اختر مضاعف أكبر من 1");return}if(!selCount()){toast("القائمة فاضية");return}state.sel=scaleSel(state.sel,m);save();render();toast(`ضاعفت الكميات × ${m}`)});
 
+
+/* ---------- PNG icon for iOS home screen ---------- */
+try{const cv=document.createElement("canvas");cv.width=cv.height=180;const g=cv.getContext("2d"),k=180/108;g.scale(k,k);
+  g.fillStyle="#0f766e";g.beginPath();g.roundRect?g.roundRect(0,0,108,108,24):g.rect(0,0,108,108);g.fill();
+  g.lineCap=g.lineJoin="round";g.strokeStyle="#fff";g.lineWidth=5.5;g.beginPath();g.moveTo(26,34);g.lineTo(35,34);g.lineTo(43,66);g.lineTo(77,66);g.lineTo(83,44);g.lineTo(39,44);g.stroke();
+  g.fillStyle="#fff";[48,72].forEach(x=>{g.beginPath();g.arc(x,77,5,0,7);g.fill()});
+  g.strokeStyle="#fde68a";g.lineWidth=5;g.beginPath();g.moveTo(51,54);g.lineTo(58,60);g.lineTo(70,49);g.stroke();
+  $("#appleIcon").href=cv.toDataURL("image/png")}catch(e){}
+/* ---------- store search ---------- */
+const SHOPS=[
+ {n:"أمازون",u:"https://www.amazon.sa/s?k="},
+ {n:"بنده",u:"https://panda.sa/ar/plp?search_key="},
+ {n:"لولو هايبر",u:"https://gcc.luluhypermarket.com/ar-sa/list/?search_text="},
+ {n:"الدانوب",u:"https://danube.sa/ar/search?query="},
+ {n:"التميمي",u:"https://www.tamimimarkets.com/search?q="},
+ {n:"نينجا",u:"https://ananinja.com/sa/ar/product/search?q="},
+ {n:"أسواق المنتزه",m:"أسواق المنتزه القطيف"},
+ {n:"أسواق المزرعة",m:"أسواق المزرعة القطيف"},
+ {n:"أسواق نهلة",m:"أسواق نهلة القطيف"},
+ {n:"مزايا الغذاء",m:"مزايا الغذاء القطيف"}
+];
+function searchTerm(k){const [cid,...r]=k.split("|"),n=r.join("|"),v=state.sel[k];let t=n.replace(/\([^)]*\)/g," ").replace(/\s+/g," ").trim();if(v&&v.nt)t+=" "+v.nt;return t}
+function openStores(k){
+  const t=searchTerm(k),q=encodeURIComponent(t);
+  $("#storeQ").textContent="«"+t+"»";
+  $("#storeList").innerHTML=SHOPS.map(s=>s.u
+    ?`<a class="sl" href="${s.u}${q}" target="_blank" rel="noopener"><b>${s.n}</b><span>بحث في المتجر ↗</span></a>`
+    :`<a class="sl map" href="https://www.google.com/maps/search/${encodeURIComponent(s.m)}" target="_blank" rel="noopener"><b>${s.n}</b><span>📍 ما عنده بحث أونلاين — يفتح الفروع</span></a>`).join("");
+  $("#storeModal").classList.add("open");
+}
+main.addEventListener("click",e=>{const b=e.target.closest(".srch");if(!b)return;e.preventDefault();e.stopPropagation();openStores(b.closest(".it").dataset.k)},true);
+/* ---------- confirm dialog ---------- */
+function askConfirm(msg,ok,sub){return new Promise(res=>{
+  $("#confirmMsg").textContent=msg;$("#confirmSub").textContent=sub||"";$("#confirmYes").textContent=ok||"نعم";
+  const m=$("#confirmModal");m.classList.add("open");
+  const done=v=>{m.classList.remove("open");$("#confirmYes").onclick=$("#confirmNo").onclick=m.onclick=null;res(v)};
+  $("#confirmYes").onclick=()=>done(true);$("#confirmNo").onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};
+})}
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
 if(state.shop)$("#shopBtn").textContent="↩ القائمة";
 render();
@@ -647,7 +717,7 @@ function renderSync(){
     const link=shareLink();
     el.innerHTML=`<p>هذي القائمة <b>مشتركة</b>. أي شخص يفتح الرابط هذا يشوف نفس القائمة ويعدّل عليها، وأي تأشير أو تعديل يوصل للثاني مباشرة.</p>
     <div class="linkbox" dir="ltr">${esc(link)}</div>
-    <div class="acts"><button class="primary" id="sCopy">📋 نسخ الرابط</button><a class="wa" id="sWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("قائمة مشترياتنا المشتركة 🛒\n"+link)}">إرسال الرابط واتساب</a></div>
+    <div class="acts"><button class="primary" id="sCopy">📋 نسخ الرابط</button><a class="wa" id="sWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("قائمة مشترياتنا المشتركة على Cart Mate 🛒\n"+link)}">إرسال الرابط واتساب</a></div>
     <p class="sub">🔒 القائمة محمية بالكود الطويل اللي في الرابط — لا ترسله إلا للي تبيه يشوفها.</p>
     <button class="ghost" id="sOff" style="width:100%;margin-top:6px">فصل هذا الجهاز عن القائمة المشتركة</button>`;
   }else{
@@ -663,7 +733,7 @@ $("#syncBox").addEventListener("click",async e=>{
   if(id==="sNew"){e.target.disabled=true;const code=newCode();if(await connect(code,"create")){history.replaceState(null,"","?l="+code);toast("تم إنشاء القائمة المشتركة ✅")}else e.target.disabled=false}
   else if(id==="sJoinBtn"){const c=parseCode($("#sJoin").value);if(!c){toast("الصق الرابط أو الكود كامل");return}if(await connect(c,"join")){history.replaceState(null,"","?l="+c);toast("انضميت للقائمة المشتركة ✅")}}
   else if(id==="sCopy"){const t=shareLink();if(window.AndroidBridge){AndroidBridge.copy(t);toast("تم نسخ الرابط");return}try{await navigator.clipboard.writeText(t);toast("تم نسخ الرابط")}catch(_){toast(t)}}
-  else if(id==="sOff")armed(e.target,"فصل هذا الجهاز عن القائمة المشتركة",()=>{disconnect();toast("انفصل الجهاز — القائمة باقية عندك محلياً")});
+  else if(id==="sOff"){if(await askConfirm("تفصل هذا الجهاز عن القائمة المشتركة؟","نعم، افصل","القائمة تبقى عند الباقين، وعندك تبقى نسخة على هذا الجهاز بس."))disconnect(),toast("انفصل الجهاز — القائمة باقية عندك محلياً")}
 });
 $("#syncBtn").addEventListener("click",()=>{renderSync();$("#syncModal").classList.add("open")});
 $("#syncPill").addEventListener("click",()=>{renderSync();$("#syncModal").classList.add("open")});
