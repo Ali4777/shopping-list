@@ -143,6 +143,8 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .danger{background:#c2410c!important}
 .credit{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 16px 18px}
 .credit a{color:var(--brand);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.ver{display:block;margin:6px auto 0;font:inherit;font-size:.75rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer}
+.clog{margin:0;padding:0;list-style:none}.clog li{border-bottom:1px solid var(--line);padding:10px 0}.clog b{color:var(--brand)}.clog span{color:var(--muted);font-size:.8rem;margin-inline-start:6px}.clog ul{margin:4px 0 0;padding-inline-start:18px;font-size:.88rem}
 .attr{font-size:.75rem;color:var(--muted);margin:6px 0 0}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;opacity:0;transition:.25s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -171,7 +173,7 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 </header>
 
 <main class="wrap" id="main"></main>
-<footer class="credit" dir="ltr">Created by <a href="https://www.linkedin.com/in/ali-almutleeg-4b5b35156/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> Ali H. Almutleeg</a></footer>
+<footer class="credit" dir="ltr">Created by <a href="https://www.linkedin.com/in/ali-almutleeg-4b5b35156/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> Ali H. Almutleeg</a><button class="ver" id="verBtn" type="button"></button></footer>
 
 <div class="bar">
   <div class="wrap">
@@ -246,6 +248,15 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
     <h2 id="confirmMsg"></h2>
     <p class="sub" id="confirmSub"></p>
     <div class="acts"><button class="ghost" id="confirmNo">إلغاء</button><button class="primary danger" id="confirmYes">نعم</button></div>
+  </div>
+</div>
+<div class="modal" id="logModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>📋 سجل التحديثات</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <ul class="clog" id="logList"></ul>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -621,6 +632,24 @@ function askConfirm(msg,ok,sub){return new Promise(res=>{
   const done=v=>{m.classList.remove("open");$("#confirmYes").onclick=$("#confirmNo").onclick=m.onclick=null;res(v)};
   $("#confirmYes").onclick=()=>done(true);$("#confirmNo").onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};
 })}
+/* ---------- version & changelog ---------- */
+const CHANGELOG=[
+ ["1.08","29/11/2026",["رقم النسخة وسجل التحديثات"]],
+ ["1.07","29/11/2026",["زر 🔍 للبحث عن الصنف في المتاجر","سؤال تأكيد قبل أي حذف","الاسم الجديد Cart Mate وأيقونة السلة","تذييل Created by مع رابط LinkedIn"]],
+ ["1.06","29/11/2026",["القائمة المشتركة مع المزامنة اللحظية","الرابط الأونلاين وتطبيق أندرويد APK"]],
+ ["1.05","29/11/2026",["طريقة التجهيز للسمك واللحم والدجاج","ترتيب الرسالة حسب المحل","وضع التسوق","القوائم المحفوظة ومضاعفة الكميات","ملاحظة لكل صنف"]],
+ ["1.04","29/11/2026",["ملاحظات المحلات المقترحة"]],
+ ["1.03","29/11/2026",["قسم مقاضي رمضان","أسماك سوق القطيف","الوزن بالكيلو للسمك واللحم ووزن الدجاج الكامل","المحلات المقترحة في القطيف"]],
+ ["1.02","29/11/2026",["أيقونة لكل صنف"]],
+ ["1.01","29/11/2026",["حفظ الرسالة كملف نصي والمشاركة"]],
+ ["1.00","28/11/2026",["الإصدار الأول: قائمة الأصناف بالأقسام ورسالة المشتريات"]]
+];
+const APP_VER=CHANGELOG[0][0];
+$("#verBtn").textContent=`Ver ${APP_VER} · آخر تحديث ${CHANGELOG[0][1]}`;
+$("#verBtn").addEventListener("click",()=>{
+  $("#logList").innerHTML=CHANGELOG.map(([v,d,l])=>`<li><b>Ver ${v}</b><span>${d}</span><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></li>`).join("");
+  $("#logModal").classList.add("open");
+});
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
 if(state.shop)$("#shopBtn").textContent="↩ القائمة";
 render();
