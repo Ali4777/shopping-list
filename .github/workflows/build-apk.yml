@@ -36,8 +36,8 @@ jobs:
                   applicationId "com.ali.shoppinglist"
                   minSdk 26
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "3.0"
               }
               buildTypes { release { minifyEnabled false } }
               compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -166,7 +166,7 @@ jobs:
           }
           EOF
           cat > $R/app/src/main/res/values/strings.xml <<'EOF'
-          <resources><string name="app_name">مشتريات الشقة</string></resources>
+          <resources><string name="app_name">Cart Mate</string></resources>
           EOF
           cat > $R/app/src/main/res/values/styles.xml <<'EOF'
           <resources>
