@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>قائمة مشتريات الشقة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🛒%3C/text%3E%3C/svg%3E">
+<style>
+:root[data-theme=dark]{--bg:#121413;--card:#1c1f1e;--ink:#eceae5;--muted:#9c9a94;--line:#2c302e;--brand:#2dd4bf;--brand-soft:#16302c;--accent:#fb923c;--chk:#2dd4bf;--shadow:none}
+:root{
+  --bg:#f5f3ee;--card:#ffffff;--ink:#1c1b19;--muted:#6b6862;--line:#e6e2d9;
+  --brand:#0f766e;--brand-soft:#e3f2ef;--accent:#c2410c;--chk:#0f766e;
+  --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){--bg:#121413;--card:#1c1f1e;--ink:#eceae5;--muted:#9c9a94;--line:#2c302e;
+  --brand:#2dd4bf;--brand-soft:#16302c;--accent:#fb923c;--chk:#2dd4bf;--shadow:none}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:110px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 10px}
+.wrap{max-width:860px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:1.25rem;margin:0;font-weight:800}
+.sub{color:var(--muted);font-size:.82rem}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 11px;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.search{margin-top:10px;display:flex;gap:8px}
+.search input{flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1rem;outline:none}
+.search input:focus{border-color:var(--brand)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.82rem;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip b{font-weight:700;margin-inline-start:4px;opacity:.85}
+main{padding:12px 16px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:150px}
+.cat-h{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.cat-h .em{font-size:1.4rem;width:32px;text-align:center}
+.cat-h .nm{flex:1;font-weight:700;font-size:1.02rem}
+.cat-h .cnt{font-size:.78rem;color:var(--muted);background:var(--bg);border-radius:999px;padding:2px 9px}
+.cat-h .cnt.has{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.cat-h .arr{transition:transform .2s;color:var(--muted)}
+.cat.closed .arr{transform:rotate(90deg)}
+.cat.closed .items{display:none}
+.items{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.it{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);min-height:52px}
+.it label{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;min-width:0}
+.it input[type=checkbox]{appearance:none;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;flex:0 0 auto;display:grid;place-content:center;background:var(--card);cursor:pointer}
+.it input[type=checkbox]:checked{background:var(--chk);border-color:var(--chk)}
+.it input[type=checkbox]:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.it .ic{font-size:1.55rem;width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;background:var(--bg);border-radius:10px;line-height:1}
+.it.sel .ic{background:var(--brand-soft)}
+.it .t{overflow:hidden;text-overflow:ellipsis}
+.it.sel .t{font-weight:700}
+.it.custom .t::after{content:" ✎";color:var(--muted);font-size:.75rem}
+.qty{display:none;align-items:center;gap:4px}
+.it.sel .qty{display:flex}
+.qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1rem;cursor:pointer;line-height:1}
+.qty input{width:34px;font-size:16px;text-align:center;border:none;background:transparent;color:var(--ink);font:inherit;font-weight:700}
+.qty select.wsel{font-size:.9rem;padding:6px 4px;font-weight:700;color:var(--brand)}
+.qty select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;font:inherit;font-size:.78rem;padding:3px 2px}
+.add{display:flex;gap:8px;padding:10px 14px;grid-column:1/-1}
+.add input{flex:1;padding:8px 12px;font-size:16px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--ink);font:inherit}
+.add button{border:none;background:var(--brand-soft);color:var(--brand);border-radius:10px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;align-items:center;gap:10px}
+.bar .sum{flex:1;font-size:.9rem}
+.bar .sum b{font-size:1.15rem;color:var(--brand)}
+.primary{background:var(--brand);color:#fff;border:none;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+.primary:disabled{opacity:.45;cursor:default}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font:inherit;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 4px;font-size:1.1rem}
+.sheet .opts{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:6px 0 10px}
+.sheet textarea{flex:0 0 auto;min-height:260px;height:38vh;width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;line-height:1.7}
+.sheet .acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+.wa{background:#25d366;color:#fff;border:none;border-radius:12px;padding:12px;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:block}
+.iconbtn.warn{background:#c2410c;color:#fff;border-color:#c2410c}
+#recs h3{font-size:1rem;margin:18px 0 8px}
+.rg{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.rgh{font-weight:800}.rgi{font-size:.78rem;color:var(--muted);margin:2px 0 8px}
+.rs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.st{display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:10px;background:var(--bg);text-decoration:none;color:var(--ink)}
+.st span{font-size:.8rem;color:var(--muted)}.st em{font-style:normal;font-size:.78rem;color:var(--brand);font-weight:700}
+@media(max-width:480px){.it.sel label{flex:1 1 100%}.it.sel .qty{margin-inline-start:auto}.ex{padding-inline-start:0}}
+.notes{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:.85rem}
+.notes ul{margin:6px 0 0;padding-inline-start:18px}.notes li{margin-bottom:4px;color:var(--muted)}
+.top{flex-wrap:wrap}.hbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:520px){.hbtns{width:100%;justify-content:flex-start}.top h1{font-size:1.15rem}}
+body.shopping .bar .sum{flex:1 1 100%}body.shopping .bar button{flex:1}
+.it{flex-wrap:wrap}
+.ex{flex:1 1 100%;display:flex;gap:8px;align-items:center;padding-inline-start:32px}
+.ex select,.ex input,.ntb{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 8px}
+.ex input{flex:1;min-width:0}.ntb{font-size:.85rem;cursor:pointer;color:var(--muted)}
+.ex select{font-size:.85rem;max-width:55%}
+body.shopping header .search,body.shopping header .chips,body.shopping #toggleAll,body.shopping #clearBtn,body.shopping #listsBtn,body.shopping #genBtn{display:none}
+.shoponly{display:none}body.shopping .shoponly{display:inline-block}
+.bar .wrap{flex-wrap:wrap}
+.bar .ghost,.bar .primary{padding:11px 13px}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.pt{display:flex;justify-content:space-between;align-items:center}
+.pb{height:10px;background:var(--bg);border-radius:99px;overflow:hidden;margin:8px 0 4px}.pb i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.cat.shop .nm small{display:block;font-weight:400;font-size:.78rem;color:var(--muted)}
+.maplink{text-decoration:none;font-size:1.2rem;padding:4px}
+.cat.shop .items{display:block}
+.shi{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer;min-height:60px}
+.shi .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:0 0 26px;color:#fff;font-size:.85rem}
+.shi .t{display:flex;flex-direction:column;font-weight:700}.shi .t small{font-weight:400;color:var(--muted);font-size:.82rem}
+.shi.done{opacity:.5}.shi.done .ck{background:var(--brand);border-color:var(--brand)}.shi.done .t{text-decoration:line-through}
+.shi .ic{font-size:1.5rem}
+.st{background:var(--bg);border:2px solid transparent}.st.on{border-color:var(--brand);background:var(--brand-soft)}
+.sta{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.sta a{font-size:.78rem;color:var(--brand);font-weight:700;text-decoration:none}
+.sta button{font:inherit;font-size:.78rem;border:1px solid var(--brand);color:var(--brand);background:transparent;border-radius:8px;padding:3px 9px;cursor:pointer}
+.st.on .sta button{background:var(--brand);color:#fff}
+.opts select{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:3px 6px}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center}
+.row input{flex:1;min-width:160px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.row select{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px}
+.li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.lih{display:flex;justify-content:space-between;gap:8px}.lih span{color:var(--muted);font-size:.82rem}
+.lia{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sm{padding:6px 11px!important;font-size:.85rem!important;border-radius:9px!important}
+.ghost.warn,.sm.warn{background:#c2410c;color:#fff;border-color:#c2410c}
+.pill{display:inline-block;margin-top:6px;font:inherit;font-size:.78rem;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 10px;cursor:pointer}
+.pill.on{color:var(--brand);border-color:var(--brand)}.pill.err{color:#c2410c;border-color:#c2410c}
+.linkbox{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:.82rem;word-break:break-all;margin:8px 0;text-align:left}
+#syncBox p{margin:6px 0}
+.attr{font-size:.75rem;color:var(--muted);margin:6px 0 0}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hl{background:rgba(250,204,21,.35);border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>🛒 قائمة مشتريات الشقة</h1>
+        <div class="sub">اختر ما تحتاجه، حدّد الكمية، ثم أنشئ رسالة المشتريات</div>
+        <button class="pill off" id="syncPill" type="button">⚪ قائمة على هذا الجهاز فقط</button>
+      </div>
+      <div class="hbtns">
+        <button class="iconbtn" id="syncBtn" title="مشاركة القائمة">🔗 مشاركة</button>
+        <button class="iconbtn" id="listsBtn" title="القوائم المحفوظة">📂 القوائم</button>
+        <button class="iconbtn" id="toggleAll" title="طي/فتح الأقسام">طي الكل</button>
+        <button class="iconbtn" id="clearBtn" title="مسح الاختيارات">مسح</button>
+      </div>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="ابحث عن صنف… (مثلاً: طماطم، حليب، صابون)" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="sum">المختار: <b id="total">0</b> صنف <span class="sub" id="catsUsed"></span></div>
+    <button class="ghost" id="shopBtn" disabled>🛍️ وضع التسوق</button>
+    <button class="primary" id="genBtn" disabled>إنشاء الرسالة</button>
+    <button class="ghost shoponly" id="doneReset">إلغاء التأشير</button>
+    <button class="primary shoponly" id="doneClear">حذف المشترى</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>📝 رسالة المشتريات</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <div class="opts">
+      <label>ترتيب الرسالة: <select id="optBy"><option value="cat">حسب القسم</option><option value="store">حسب المحل (مشاويري)</option></select></label>
+      <label><input type="checkbox" id="optQty" checked> إظهار الكميات</label>
+      <label><input type="checkbox" id="optNum" checked> ترقيم الأصناف</label>
+      <label><input type="checkbox" id="optBox"> مربعات ☐ للتأشير</label>
+      <label id="optRecL"><input type="checkbox" id="optRec"> إضافة المحلات المقترحة للرسالة</label>
+    </div>
+    <textarea id="msg"></textarea>
+    <div class="acts">
+      <button class="primary" id="copyBtn">📋 نسخ الرسالة</button>
+      <a class="wa" id="waBtn" href="#" target="_blank" rel="noopener">إرسال عبر واتساب</a>
+      <button class="ghost" id="shareBtn" style="display:none">📤 مشاركة…</button>
+      <button class="ghost" id="dlBtn">⬇️ حفظ كملف نصي</button>
+      <button class="ghost" id="selBtn" style="grid-column:1/-1">تحديد النص (للنسخ اليدوي)</button>
+    </div>
+    <div id="recs"></div>
+  </div>
+</div>
+<div class="modal" id="listsModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>📂 القوائم المحفوظة</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <p class="sub">احفظ اختياراتك الحالية كقائمة، وافتحها أي وقت بضغطة.</p>
+    <div class="row"><input id="listName" placeholder="اسم القائمة (مثلاً: المقاضي الشهرية)"><button class="primary" id="saveListBtn">حفظ الحالية</button></div>
+    <div class="row mrow"><label>مضاعفة الكميات:
+      <select id="mult"><option value="1">× 1</option><option value="1.5">× 1.5</option><option value="2">× 2</option><option value="3">× 3</option><option value="4">× 4</option><option value="5">× 5</option><option value="10">× 10</option></select></label>
+      <button class="ghost" id="multCur">طبّقها على القائمة الحالية</button></div>
+    <p class="sub" style="margin-top:0">المضاعف يتطبق كمان لما تضغط «فتح» أو «دمج» على قائمة محفوظة (مثلاً قائمة أسبوع × 4 = شهر).</p>
+    <div id="listsBox"></div>
+  </div>
+</div>
+<div class="modal" id="syncModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🔗 القائمة المشتركة</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <div id="syncBox"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WEIGHTS=["ربع كيلو","نص كيلو","كيلو","كيلو ونص","2 كيلو","2.5 كيلو","3 كيلو","4 كيلو","5 كيلو","6 كيلو","8 كيلو","10 كيلو","15 كيلو","20 كيلو"];
+const GRAMS=[800,900,1000,1100,1200,1300,1400];
+function modeOf(cid,n){if(cid==="fish"||cid==="meat")return "w";if(n.startsWith("دجاج كامل"))return "g";return "n"}
+const UNITS=["حبة","كيلو","نص كيلو","ربطة","كرتون","علبة","كيس","باكت","حزمة","لتر","جالون","درزن","قطعة"];
+const DATA=[
+ ["ramadan","🌙","مقاضي رمضان","طحين أبيض،طحين بر،عجينة سمبوسة (رقائق)،رقائق سمبوسة كبيرة،عجينة سبرنغ رول،خميرة فورية،بيكنج باودر،خلطة لقيمات،شيرة (قطر)،دبس تمر،عسل،سمن،زيت قلي،زيت ذرة،سكر،سكر بودرة،هيل،زعفران،ماء ورد،مستكة،قرفة،بهارات هريس،قمح هريس،جريش،شوفان للشوربة،عدس أحمر للشوربة،شعيرية،ساقو،مرقة دجاج (ماجي)،شوربة جاهزة،خبز رقاق (للثريد)،خبز تميس،فول مدمس معلب،فول حب،حمص حب،طحينة،حمص معلب،لحم مفروم،صدور دجاج،جبنة كريمية (للسمبوسة)،جبنة موزاريلا،جبنة مثلثات،قشطة،كريمة طبخ،حليب مبخر،حليب مكثف محلى،حليب طازج،لبن،روب (زبادي)،جيلي،كاسترد،كريم كراميل،نشا ذرة،عجينة كنافة،عجينة قطايف،جوز هند مبشور،فستق حلبي،تمر خلاص،تمر سكري،تمر خلاص معجون،معمول،شراب فيمتو،تانج،قمر الدين،شراب ورد،عصير برتقال،مياه شرب (كرتون)،شاي أحمر،قهوة عربية،بقسماط (فتات الخبز)،صحون بلاستيك،أكواب ورقية،سفرة بلاستيك (رول)،ورق ألمنيوم (قصدير)،أكياس حفظ (زيبلوك)","كيس"],
+ ["fruits","🍎","الفواكه","تفاح أحمر،تفاح أخضر،تفاح أصفر،برتقال،برتقال أبو صرة،يوسفي،ليمون أصفر،ليمون أخضر (بنزهير)،موز،مانجو،أناناس،فراولة،عنب أحمر،عنب أخضر،عنب أسود،بطيخ أحمر،شمام،كنتالوب،رمان،كيوي،خوخ،مشمش،برقوق،كمثرى،جريب فروت،أفوكادو،جوافة،بابايا،تين،كرز،توت أزرق،توت أحمر (راسبيري)،بوملي،فاكهة التنين،باشن فروت،جوز هند","حبة"],
+ ["veg","🥕","الخضروات","طماطم،طماطم شيري،خيار،بطاطس،بطاطا حلوة،بصل أحمر،بصل أبيض،بصل أخضر،ثوم،زنجبيل،جزر،فلفل أخضر حلو،فلفل أحمر حلو،فلفل أصفر حلو،فلفل حار أخضر،فلفل حار أحمر،كوسة،باذنجان،باذنجان أسود،ملفوف (كرنب)،ملفوف أحمر،قرنبيط (زهرة)،بروكلي،خس روماني،خس آيسبرغ،فاصوليا خضراء،بامية،بازلاء خضراء،ذرة،فطر (مشروم)،شمندر (بنجر)،فجل،لفت،قرع (يقطين)،كرفس،ملفوف بروكسل،هليون","كيلو"],
+ ["herbs","🌿","الورقيات والأعشاب الطازجة","بقدونس،كزبرة خضراء،خس،نعناع،شبت،ريحان،جرجير،سبانخ،ملوخية ورق،حبق،روزماري طازج،زعتر أخضر،ورق عنب،كيل،سلق،بصل أخضر (ربطة)،كرّاث","ربطة"],
+ ["meat","🥩","اللحوم الحمراء","لحم غنم (نعيمي)،لحم غنم بالعظم،لحم غنم بدون عظم،لحم غنم (حري)،لحم غنم (سواكني)،لحم بقري مكعبات،لحم بقري مفروم،لحم غنم مفروم،ستيك بقري،ريش غنم،فخذ غنم،كتف غنم،لحم عجل،كبدة غنم،كبدة بقر،كلاوي،لحم حاشي،برجر لحم طازج،كفتة جاهزة،نقانق لحم طازجة","كيلو"],
+ ["poultry","🍗","الدواجن","دجاج كامل طازج،دجاج كامل مجمد،دجاج مقطع،صدور دجاج،صدور دجاج مقطعة (بدون عظم)،أفخاذ دجاج،أوراك دجاج (درمستك)،أجنحة دجاج،دجاج مفروم،كبدة دجاج،قوانص دجاج،دجاج متبل للشواء،سمان،ديك رومي (حبش)،حمام","حبة"],
+ ["fish","🐟","الأسماك والمأكولات البحرية (سوق القطيف)","صافي،صافي غزل،صافي قرقور،هامور،كنعد (لحاف)،شعري،سبيطي،سوبريم،زبيدي،بياح،ميد،نقرور،عندق،فسكر،سمان (سمك)،عروسة،حمرة،شعم،قرقفان،جش،سولي،دنيس،سيباس،بلطي،سلمون فيليه،تونة طازجة،سردين طازج،فيليه سمك أبيض،روبيان جامبو،روبيان فرخ جامبو،روبيان وسط،روبيان صغير،روبيان مقشر،كاليماري (حبار)،سلطعون (قبقب)،استاكوزا","كيلو"],
+ ["dairy","🥛","الألبان والأجبان والبيض","حليب طازج كامل الدسم،حليب طازج قليل الدسم،حليب خالي الدسم،حليب طويل الأجل،حليب بنكهات (شوكولاتة/فراولة)،حليب خالي اللاكتوز،لبن،روب (زبادي)،زبادي يوناني،زبادي بالفواكه،لبنة،قشطة،كريمة طبخ،كريمة خفق،زبدة بقر،زبدة مملحة،جبنة بيضاء،جبنة فيتا،جبنة شيدر شرائح،جبنة شيدر مبشورة،جبنة موزاريلا،جبنة حلوم،جبنة قشقوان،جبنة مثلثات،جبنة كريمية (سبريد)،جبنة بارميزان،جبنة نابلسية،جبنة عكاوي،جبنة كيري،بيض أبيض،بيض بني،بيض أوميغا 3،حليب مكثف محلى،حليب مبخر،حليب بودرة","علبة"],
+ ["bakery","🥖","المخبوزات","خبز صامولي،خبز عربي (بر)،خبز أبيض شرائح،خبز أسمر شرائح،خبز توست،خبز بر كامل،تميس،خبز برجر،خبز هوت دوغ،خبز تورتيلا،خبز باجيت،كرواسون،كعك (كيك)،مافن،دونات،بقسماط،خبز صاج،فطائر جاهزة،خبز لبناني","كيس"],
+ ["rice","🍚","الأرز والحبوب والبقوليات","أرز بسمتي،أرز مزة،أرز مصري،أرز أبيض قصير،أرز بني،برغل ناعم،برغل خشن،فريكة،كينوا،شوفان،عدس أحمر،عدس بني (أبو جبة)،حمص حب،فول حب،فاصوليا بيضاء حب،فاصوليا حمراء حب،لوبيا،ماش،جريش،قمح هريس،سميد","كيس"],
+ ["pasta","🍝","المعكرونة والطحين ومستلزمات الخبز","معكرونة سباغيتي،معكرونة بيني،معكرونة لولبية،معكرونة شعيرية،معكرونة لازانيا،معكرونة صدف،نودلز سريعة التحضير،طحين أبيض،طحين بر،نشا ذرة،خميرة فورية،بيكنج باودر،بيكربونات الصوديوم،فانيلا،كاكاو بودرة،خلطة كيك جاهزة،خلطة بان كيك،جيلي،كريم كراميل،رقائق جوز الهند،سكر بودرة،شوكولاتة طبخ،رقائق الشوكولاتة،قرفة بودرة للحلا،ألوان طعام،كعك جلاش،عجينة كنافة","علبة"],
+ ["oil","🫒","الزيوت والسمن","زيت دوار الشمس،زيت ذرة،زيت كانولا،زيت زيتون بكر ممتاز،زيت زيتون عادي،زيت نباتي للقلي،زيت سمسم،زيت جوز الهند،سمن نباتي،سمن بلدي (حيواني)،سمن بقري،زبدة نباتي (مارجرين)","علبة"],
+ ["spices","🧂","البهارات والتوابل","ملح طعام،ملح بحري،ملح ليمون،فلفل أسود،بهارات مشكلة،بهارات كبسة،بهارات لحم،بهارات دجاج،بهارات سمك،كمون،كركم،كزبرة ناشفة،بابريكا،فلفل أحمر حار،شطة،قرفة عيدان،قرنفل،هيل (حبهان)،زعفران،ورق غار (لوري)،لومي (ليمون أسود)،زنجبيل بودرة،ثوم بودرة،بصل بودرة،كاري،سماق،زعتر ناشف،أوريغانو،نعناع ناشف،يانسون،شمر،سمسم،حبة سوداء (حبة البركة)،مرقة دجاج (ماجي)،مرقة لحم","علبة"],
+ ["canned","🥫","الصلصات والمعلبات","معجون طماطم،صلصة طماطم،صلصة بيتزا،صلصة باستا،كاتشب،مايونيز،مستردة،صلصة باربكيو،صلصة حارة،صلصة صويا،صلصة الخل والزيت،صلصة رانش،صلصة ثاوزند آيلاند،خل أبيض،خل تفاح،دبس رمان،طحينة،تونة معلبة،سردين معلب،فول مدمس معلب،حمص معلب،حمص بالطحينة جاهز،فاصوليا معلبة،ذرة معلبة،بازلاء وجزر معلب،فطر معلب،زيتون أخضر،زيتون أسود،مخلل خيار،مخلل مشكل،هالبينو،فواكه معلبة،لحم بقري معلب (لانشون)،حليب جوز الهند","علبة"],
+ ["breakfast","🍯","الإفطار والمربيات والعسل","عسل طبيعي،عسل سدر،مربى فراولة،مربى مشمش،مربى تين،شوكولاتة دهن (نوتيلا)،زبدة فول سوداني،حلاوة طحينية،رقائق الذرة (كورن فليكس)،حبوب إفطار بالشوكولاتة،جرانولا،شوفان سريع،زعتر للفطور،دبس تمر،قيمر،مرتديلا،لحم ديك رومي شرائح،نقانق جاهزة،بسطرمة،فلافل جاهزة (عجينة)","علبة"],
+ ["tea","☕","السكر والشاي والقهوة","سكر أبيض،سكر بني،سكر مكعبات،محلي صناعي،شاي أحمر أكياس،شاي أحمر سائب،شاي أخضر،شاي بالنعناع،كرك جاهز،بابونج،زهورات،قهوة عربية (مطحونة بالهيل)،قهوة عربية (حب)،قهوة سريعة التحضير،قهوة 3 في 1،قهوة مطحونة (فلتر)،كبسولات قهوة،بن تركي،مبيض قهوة،هيل للقهوة،زعفران للقهوة،كاكاو ساخن","علبة"],
+ ["drinks","🧃","المشروبات والعصائر والمياه","مياه شرب صغيرة (كرتون)،مياه شرب كبيرة،جالون مياه،مياه غازية (صودا)،عصير برتقال طازج،عصير تفاح،عصير مانجو،عصير مشكل،عصير ليمون بالنعناع،شراب فيمتو،تانج (بودرة عصير)،مشروبات غازية،مشروبات غازية دايت،مشروبات طاقة،شاي مثلج،لبن عيران،ماء جوز الهند،شراب ورد،مياه نكهات","كرتون"],
+ ["snacks","🍫","السناكس والحلويات والمكسرات","شيبس،شيبس بطاطس مقرمش،فشار،بسكويت سادة،بسكويت بالشوكولاتة،بسكويت محشي،ويفر،كيك مغلف،شوكولاتة ألواح،شوكولاتة صغيرة (بالجملة)،حلاوة،علكة،حلويات جيلي،مارشملو،كراكرز،مكسرات مشكلة،لوز،كاجو،فستق حلبي،فول سوداني،بذور (حب شمسي)،حب قرع،جوز (عين جمل)،زبيب،تمر،تمر سكري،تمر خلاص،معمول،ألواح بروتين،ألواح الشوفان،فواكه مجففة","كيس"],
+ ["frozen","🧊","المجمدات",""+"دجاج كامل مجمد،صدور دجاج مجمدة،ناجتس دجاج،بروستد مجمد،برجر لحم مجمد،برجر دجاج مجمد،سمبوسة لحم،سمبوسة جبن،سمبوسة خضار،سبرنغ رول،كبة مجمدة،بطاطس مقلية مجمدة،بطاطس ودجز،خضار مشكلة مجمدة،بازلاء مجمدة،ذرة مجمدة،بامية مجمدة،ملوخية مجمدة،سبانخ مجمدة،فراولة مجمدة،توت مجمد،بيتزا مجمدة،عجينة بف باستري،عجينة سمبوسة (رقائق)،باراتا مجمدة،روبيان مجمد،سمك فيليه مجمد،آيس كريم علبة،آيس كريم أعواد،ثلج مكعبات","كيس"],
+ ["baby","🍼","مستلزمات الأطفال","حفاضات أطفال،مناديل مبللة للأطفال،حليب أطفال،سيريلاك (أغذية أطفال)،أغذية أطفال (برطمانات)،شامبو أطفال،صابون أطفال،كريم الحفاض،زيت أطفال،بودرة أطفال،رضاعة،لهاية","باكت"],
+ ["clean","🧽","المنظفات","سائل غسيل الصحون،أقراص غسالة الصحون،ملح غسالة الصحون،منظف غسالة الصحون،مسحوق غسيل ملابس،سائل غسيل ملابس،سائل غسيل للملابس السوداء،منعم أقمشة،مبيض (كلوركس)،مزيل بقع،منظف أرضيات،معطر أرضيات (ديتول)،مطهر ديتول،منظف حمامات،منظف مراحيض،منظف زجاج،منظف مطبخ (مزيل دهون)،منظف أفران،كريم تنظيف (جيف)،منظف سجاد،ملمع أثاث،معطر جو،معطر مفارش،بخور ومعطرات (عود)،مبيد حشرات (رذاذ)،مصائد صراصير،أقراص طاردة للبعوض","علبة"],
+ ["paper","🧻","المناديل والأدوات المنزلية","مناديل ورقية (علب)،مناديل جيب،مناديل مطبخ (رول)،ورق تواليت،مناديل مبللة،أكياس نفايات صغيرة،أكياس نفايات كبيرة،أكياس حفظ (زيبلوك)،ورق ألمنيوم (قصدير)،نايلون تغليف (سلوفان)،ورق زبدة (خبز)،إسفنج غسيل،سلك تنظيف (ليف حديد)،قفازات تنظيف،قفازات بلاستيك،ممسحة أرضيات،رأس ممسحة (بديل)،مكنسة وجاروف،فرشاة تنظيف،قطعة مايكروفايبر،سطل،أعواد ثقاب،ولاعة،فحم،بطاريات AA،بطاريات AAA،لمبات،شريط لاصق،علاقات ملابس،مشابك غسيل","باكت"],
+ ["disposable","🍽️","أدوات المطبخ والاستخدام الواحد","صحون بلاستيك،صحون ورقية،أكواب ورقية،أكواب بلاستيك،ملاعق وشوك بلاستيك،سفرة بلاستيك (رول)،علب حفظ بلاستيك،علب ألمنيوم (للأكل)،شفاطات،أكواب قهوة ورقية مع غطاء،أعواد أسنان،أعواد شوي","باكت"],
+ ["care","🧴","العناية الشخصية","شامبو،بلسم،صابون يد سائل،صابون قطع،شاور جل،معجون أسنان،فرشاة أسنان،غسول فم،خيط أسنان،مزيل عرق،عطر،كريم مرطب،كريم يدين،واقي شمس،ماكينة حلاقة،شفرات حلاقة،رغوة حلاقة،بعد الحلاقة،فوط صحية،أعواد قطن،قطن،مناديل مزيل مكياج،زيت شعر،كريم شعر،جل شعر،مشط،لاصق جروح،معقم يدين،كمامات،مسكن ألم (بنادول)","علبة"],
+];
+
+
+const ICONS=[
+["ساقو","⚪"],["قمر الدين","🍑"],["ماء ورد","🌹"],["مستكة","💎"],["لقيمات","🍩"],["شيرة","🍯"],["قطايف","🥞"],["رقاق","🫓"],["هريس","🌾"],
+["بروتين","🍫"],["حليب","🥛"],["حلاوة","🍬"],["معجون أسنان","🪥"],["تمر","🌴"],["مسكن","💊"],["ورق عنب","🍃"],["بودرة أطفال","🧴"],["زيت أطفال","🧴"],["خل تفاح","🍶"],["خل أبيض","🍶"],["شاي بالنعناع","🍵"],["عصير","🧃"],
+["تفاح أخضر","🍏"],["تفاح","🍎"],["برتقال","🍊"],["يوسفي","🍊"],["جريب","🍊"],["بوملي","🍊"],["ليمون أسود","🍋"],["لومي","🍋"],["ملح ليمون","🧂"],["ليمون بالنعناع","🍹"],["ليمون","🍋"],["موز","🍌"],["مانجو","🥭"],["أناناس","🍍"],["فراولة مجمدة","🍓"],["مربى فراولة","🍓"],["فراولة","🍓"],["عنب","🍇"],["زبيب","🍇"],["بطيخ","🍉"],["شمام","🍈"],["كنتالوب","🍈"],["رمان","🍎"],["كيوي","🥝"],["خوخ","🍑"],["مشمش","🍑"],["برقوق","🍑"],["كمثرى","🍐"],["أفوكادو","🥑"],["جوافة","🍐"],["بابايا","🥭"],["تين","🍈"],["كرز","🍒"],["توت","🫐"],["فاكهة التنين","🐉"],["باشن","🟣"],["جوز هند","🥥"],["جوز الهند","🥥"],["ماء جوز","🥥"],
+["طماطم","🍅"],["كاتشب","🍅"],["خيار","🥒"],["كوسة","🥒"],["بطاطا حلوة","🍠"],["بطاطس","🥔"],["شيبس","🥔"],["بصل أخضر","🧅"],["بصل","🧅"],["ثوم","🧄"],["زنجبيل","🫚"],["جزر","🥕"],["فلفل حار","🌶️"],["شطة","🌶️"],["هالبينو","🌶️"],["صلصة حارة","🌶️"],["فلفل أحمر حار","🌶️"],["فلفل أسود","🧂"],["فلفل","🫑"],["باذنجان","🍆"],["ملفوف","🥬"],["خس","🥬"],["سبانخ","🥬"],["كيل","🥬"],["سلق","🥬"],["ملوخية","🥬"],["ورق عنب","🍃"],["جرجير","🥬"],["قرنبيط","🥦"],["بروكلي","🥦"],["فاصوليا خضراء","🫛"],["بازلاء","🫛"],["بامية","🫛"],["ذرة","🌽"],["فشار","🍿"],["فطر","🍄"],["شمندر","🫜"],["فجل","🫜"],["لفت","🫜"],["قرع","🎃"],["حب قرع","🎃"],["كرفس","🥬"],["هليون","🌱"],
+["بقدونس","🌿"],["كزبرة","🌿"],["نعناع","🌿"],["شبت","🌿"],["ريحان","🌿"],["حبق","🌿"],["روزماري","🌿"],["زعتر","🌿"],["كرّاث","🧅"],["ورق غار","🍃"],
+["سمك","🐟"],["هامور","🐟"],["سيباس","🐟"],["دنيس","🐟"],["شعور","🐟"],["بياض","🐟"],["سلمون","🍣"],["تونة","🐟"],["كنعد","🐟"],["بلطي","🐟"],["سردين","🐟"],["روبيان","🦐"],["كاليماري","🦑"],["سلطعون","🦀"],
+["دجاج","🍗"],["ناجتس","🍗"],["بروستد","🍗"],["أجنحة","🍗"],["أفخاذ","🍗"],["أوراك","🍗"],["قوانص","🍗"],["سمان","🐦"],["حمام","🐦"],["ديك رومي","🦃"],
+["برجر","🍔"],["خبز برجر","🍔"],["نقانق","🌭"],["هوت دوغ","🌭"],["مرتديلا","🥓"],["بسطرمة","🥓"],["لانشون","🥫"],["كبدة","🥩"],["كلاوي","🥩"],["كفتة","🥩"],["لحم","🥩"],["ستيك","🥩"],["ريش","🍖"],["فخذ","🍖"],["كتف","🍖"],
+["حليب أطفال","🍼"],["رضاعة","🍼"],["سيريلاك","🥣"],["أغذية أطفال","🥣"],["حليب جوز","🥥"],["حليب","🥛"],["لبن","🥛"],["روب","🥛"],["زبادي","🥛"],["لبنة","🥛"],["عيران","🥛"],["قشطة","🥛"],["قيمر","🥛"],["كريمة","🥛"],["مبيض","🥛"],["زبدة فول","🥜"],["زبدة","🧈"],["مارجرين","🧈"],["جبن","🧀"],["كيري","🧀"],
+["كرواسون","🥐"],["باجيت","🥖"],["صامولي","🥖"],["تميس","🫓"],["خبز عربي","🫓"],["خبز لبناني","🫓"],["صاج","🫓"],["تورتيلا","🫓"],["باراتا","🫓"],["خبز","🍞"],["بقسماط","🍞"],["دونات","🍩"],["مافن","🧁"],["كيك","🍰"],["فطائر","🥧"],["معمول","🍪"],["بسكويت","🍪"],["ويفر","🍪"],["كراكرز","🍘"],
+["أرز","🍚"],["عدس","🫘"],["حمص","🫘"],["فول سوداني","🥜"],["فول","🫘"],["فاصوليا","🫘"],["لوبيا","🫘"],["ماش","🫘"],["برغل","🌾"],["فريكة","🌾"],["كينوا","🌾"],["شوفان","🥣"],["جرانولا","🥣"],["كورن فليكس","🥣"],["حبوب إفطار","🥣"],["جريش","🌾"],["قمح","🌾"],["سميد","🌾"],["طحين","🌾"],["نشا","🌾"],
+["معكرونة","🍝"],["نودلز","🍜"],["خميرة","🧫"],["بيكنج","🧂"],["بيكربونات","🧂"],["فانيلا","🍦"],["كاكاو","🍫"],["شوكولاتة","🍫"],["نوتيلا","🍫"],["جيلي","🍮"],["كريم كراميل","🍮"],["بان كيك","🥞"],["كنافة","🍯"],["جلاش","🥟"],["عجينة","🥟"],["سمبوسة","🥟"],["سبرنغ","🥟"],["كبة","🧆"],["فلافل","🧆"],["بيتزا","🍕"],["صلصة بيتزا","🍕"],["لازانيا","🍝"],
+["زيت زيتون","🫒"],["زيتون","🫒"],["زيت","🛢️"],["سمن","🧈"],["طحينة","🥣"],["حلاوة","🍬"],["عسل","🍯"],["دبس","🍯"],["مربى","🍯"],
+["ملح","🧂"],["سكر","🍬"],["محلي","🍬"],["زعفران","🌼"],["هيل","🌰"],["قرنفل","🌰"],["قرفة","🪵"],["بهارات","🧂"],["كمون","🧂"],["كركم","🧂"],["بابريكا","🧂"],["كاري","🍛"],["سماق","🧂"],["أوريغانو","🌿"],["يانسون","🌿"],["شمر","🌿"],["سمسم","🌰"],["حبة","🌰"],["مرقة","🍲"],["بودرة","🧂"],
+["مايونيز","🥫"],["مستردة","🥫"],["صلصة","🥫"],["معجون","🥫"],["معلب","🥫"],["مخلل","🥒"],
+["شاي مثلج","🧋"],["شاي","🍵"],["كرك","🍵"],["بابونج","🍵"],["زهورات","🍵"],["قهوة عربية","☕"],["قهوة","☕"],["بن","☕"],["كبسولات","☕"],
+["مياه غازية","🫧"],["جالون","💧"],["مياه","💧"],["عصير","🧃"],["فيمتو","🧃"],["تانج","🧃"],["غازية","🥤"],["طاقة","⚡"],["شراب","🧃"],
+["آيس كريم","🍦"],["ثلج","🧊"],["مكسرات","🥜"],["لوز","🥜"],["كاجو","🥜"],["فستق","🥜"],["جوز","🌰"],["بذور","🌻"],["تمر","🌴"],["علكة","🍬"],["حلويات","🍬"],["مارشملو","🍡"],["ألواح","🍫"],["فواكه مجففة","🍑"],["خضار مشكلة","🥦"],
+["حفاضات","👶"],["لهاية","🍼"],["مناديل مبللة","🧻"],["مناديل","🧻"],["ورق تواليت","🧻"],["ورق ألمنيوم","🧻"],["ورق زبدة","🧻"],
+["شامبو","🧴"],["بلسم","🧴"],["كريم","🧴"],["زيت شعر","🧴"],["جل","🧴"],["واقي شمس","🧴"],["بودرة أطفال","🧴"],["صابون","🧼"],["شاور","🧼"],["معجون أسنان","🪥"],["فرشاة أسنان","🪥"],["غسول فم","🪥"],["خيط أسنان","🪥"],["مزيل عرق","🧴"],["عطر","🌸"],["حلاقة","🪒"],["شفرات","🪒"],["فوط","🩹"],["لاصق جروح","🩹"],["أعواد قطن","🧻"],["قطن","☁️"],["مشط","🪮"],["معقم","🧴"],["كمامات","😷"],["مسكن","💊"],
+["إسفنج","🧽"],["ليف","🧽"],["مايكروفايبر","🧽"],["قفازات","🧤"],["ممسحة","🧹"],["مكنسة","🧹"],["فرشاة","🧹"],["سطل","🪣"],["أكياس","🛍️"],["نايلون","🛍️"],["مبيد","🪳"],["صراصير","🪳"],["البعوض","🦟"],["معطر","🌸"],["بخور","🪔"],["ملمع","✨"],["منظف","🧴"],["غسيل","🧺"],["منعم","🧺"],["مبيض","🧴"],["مزيل بقع","🧴"],["مطهر","🧴"],["ملح غسالة","🧂"],["أقراص","🫧"],
+["ثقاب","🔥"],["ولاعة","🔥"],["فحم","🔥"],["بطاريات","🔋"],["لمبات","💡"],["شريط لاصق","📦"],["علاقات","👕"],["مشابك","📎"],
+["صحون","🍽️"],["أكواب","🥤"],["ملاعق","🍴"],["سفرة","🍽️"],["علب حفظ","🥡"],["علب ألمنيوم","🥡"],["شفاطات","🥤"],["أعواد أسنان","🪥"],["أعواد شوي","🍢"],
+];
+function iconFor(n,c){if(/^بيض/.test(n))return "🥚";if(c.id==="fish"){for(const [k,e] of [["روبيان","🦐"],["كاليماري","🦑"],["سلطعون","🦀"],["استاكوزا","🦞"],["سلمون","🍣"]])if(n.includes(k))return e;return "🐟"}for(const [k,e] of ICONS)if(n.includes(k))return e;return c.em}
+const STORES={"ChIJPyImWIj_NT4RSP3-wSHiXIw": {"n": "ملحمة زاد السادة", "a": "الشريعة", "r": 4.6, "c": 460}, "ChIJcWHTyK3_NT4ROllv35Tslfg": {"n": "ملحمة غنيمة الريف", "a": "الدبابية", "r": 4.9, "c": 243}, "ChIJF3q3MFr_NT4RrtNJLBPyNZg": {"n": "ملحمة نعمة", "a": "الخزامى", "r": 4.4, "c": 108}, "ChIJSQ9Lk5z_NT4RlN53HtiyXFE": {"n": "خير زاد للحوم الطازجة", "a": "الشريعة", "r": 4.4, "c": 357}, "ChIJRXlSYgL_NT4RgBuXwJo97e0": {"n": "ملحمة آل قيصوم للحوم", "a": "الخامسة", "r": 4.5, "c": 163}, "ChIJZwVytQP_NT4Rs_RJJ0CB_I0": {"n": "بوتيك التاروتي للحوم", "a": "المشتل", "r": 4.4, "c": 405}, "ChIJmwJjN_3_NT4RlNW3j5gX-a4": {"n": "ملحمة زهير النغموش", "a": "شارع المتنبي", "r": 4.6, "c": 231}, "ChIJ49dFxrkBSj4RiUv8mhN-i2U": {"n": "النغموش لتصنيف الدواجن واللحوم", "a": "الشاطئ", "r": 4.2, "c": 268}, "ChIJrXqiBAn_NT4Rol6Easy9Bxk": {"n": "الشهي الطازج للدجاج واللحوم", "a": "التوبي", "r": 4.4, "c": 73}, "ChIJZZP3EoYASj4RMgAnlCSGuns": {"n": "الشهي الطازج", "a": "الرضا – طريق أحد", "r": 4.4, "c": 61}, "ChIJSXckoQUBSj4RJNWnaUgB07Q": {"n": "حيدر الطازج للدواجن", "a": "الفتح – تاروت", "r": 4.8, "c": 6}, "ChIJ1WO-CDT_NT4RE7BkAqVvXuE": {"n": "دواجن زاد البركة", "a": "الشريعة", "r": 3.9, "c": 10}, "ChIJ7-O0upz_NT4Rpw_U03dKMrc": {"n": "سوق السمك المركزي", "a": "جزيرة السمك", "r": 4.1, "c": 12296}, "ChIJDyomvY__NT4Rye1DxhUceM0": {"n": "المعلم للأسماك والروبيان", "a": "شارع بدر", "r": 4.5, "c": 1107}, "ChIJ1aPWmJz_NT4RMVkf62JEnxo": {"n": "الكبّات للأسماك والروبيان", "a": "شارع بدر", "r": 4.4, "c": 191}, "ChIJqaCiOuf_NT4RvIeHek6Ojic": {"n": "الحرز للخضار والفواكه", "a": "أم الحمام", "r": 4.6, "c": 252}, "ChIJ15oUPID_NT4R9h0afFTzoJk": {"n": "سوق القطيف المركزي (خضار وفواكه)", "a": "الشريعة", "r": 4.1, "c": 298}, "ChIJjxw6QGH_NT4ReVmECRtJ4mo": {"n": "الغزوي للخضار والفواكه", "a": "الناصرة", "r": 4.2, "c": 209}, "ChIJkTYHylkBSj4RjfHDgZ75u-U": {"n": "الفندي للخضروات والفواكه", "a": "الفتح", "r": 4.7, "c": 55}, "ChIJr3U0LwD_NT4RBh8ynq-IyaY": {"n": "الحجيري للخضار والفواكه والتمور", "a": "طريق الرياض", "r": 4.2, "c": 637}, "ChIJ7a-vtPz_NT4RSomz26YzVhg": {"n": "شريحة خبز (Slice of Bread)", "a": "الجزيرة", "r": 4.5, "c": 1356}, "ChIJJworIaD_NT4RfeRttSJAOPg": {"n": "مخابز وحلويات أبو سعود", "a": "التوبي", "r": 4.4, "c": 2098}, "ChIJH6JMPJoBSj4RycfL0zlxSKI": {"n": "مخبز زهورين", "a": "الشاطئ", "r": 4.6, "c": 1047}, "ChIJt8Sxwbb_NT4R8HWBkkjcmMM": {"n": "مخابز اليحيى", "a": "طريق الرياض", "r": 4.4, "c": 3195}, "ChIJvTsKSgD_NT4RpRMiEEayxOA": {"n": "مزايا الأعشاب للعطارة", "a": "شارع القدس", "r": 4.9, "c": 63}, "ChIJo_DcIfABSj4RcWGuaibTaKw": {"n": "الجامع للعطارة", "a": "الرضا", "r": 4.7, "c": 83}, "ChIJY28ZrVMBSj4REaoXmY02Isg": {"n": "مطحنة السماح لتجارة الأغذية", "a": "المجيدية", "r": 4.6, "c": 144}, "ChIJHwgdgAIBSj4RWPXqFfqQibM": {"n": "ألف عشبة وعشبة", "a": "بجوار أسواق المزرعة", "r": 5.0, "c": 10}, "ChIJvYY3pC4BSj4RhsVtABtRIXE": {"n": "محمصة 1981", "a": "الشاطئ", "r": 4.6, "c": 502}, "ChIJjYv4Gon_NT4Rzaq3gt_Zaz8": {"n": "محمصة الرفاعي", "a": "طريق الرياض", "r": 4.7, "c": 197}, "ChIJ_QqDwhz_NT4RvuVsvC7E9LI": {"n": "محمصة مارد القهوة", "a": "البادية", "r": 4.5, "c": 280}, "ChIJaaY_QaQBSj4RFrSxjIzjXT0": {"n": "محمصة هيزم", "a": "الرضا", "r": 4.6, "c": 75}, "ChIJ18JKDAUASj4R1Y1-UHxzTSE": {"n": "مكسرات عبدالجليل آل مسبح", "a": "المجيدية", "r": 4.4, "c": 1855}, "ChIJQ3pMWgMASj4Rqjf6hqxNTrk": {"n": "محامص وحلويات سلمان المسبح", "a": "العقيق – عنك", "r": 4.4, "c": 777}, "ChIJ_w1tEKH_NT4RUA7jE-60xxs": {"n": "مكسرات وحلويات أبو حسين", "a": "الجميمة", "r": 4.7, "c": 137}, "ChIJO8gWhNT4NT4R7ckb56VlB6s": {"n": "حلويات ومكسرات أبو سامي", "a": "العوامية", "r": 4.6, "c": 383}, "ChIJYY7JuwQASj4RDHK6UuFEd1w": {"n": "حلاكم تمر", "a": "المجيدية", "r": 4.4, "c": 553}, "ChIJ_X35VQj_NT4RB4uCGUPnk8E": {"n": "أبناء سلمان العلوان للتمور", "a": "الناصرة", "r": 4.6, "c": 19}, "ChIJm5h9SYr_NT4RHZ3srCSb6Q8": {"n": "مؤسسة الخيارات السهلة", "a": "شارع القدس", "r": 4.6, "c": 403}, "ChIJdVT41ob9ST4RATExPE6Pio4": {"n": "هايبر الحسين توب اب", "a": "الدمام – المحمدية، أقرب فرع", "r": 4.0, "c": 37}, "ChIJPT4a520BSj4RC9mGIutrNvc": {"n": "الليث للبلاستيك والمنظفات", "a": "المروج", "r": 4.0, "c": 40}, "ChIJOTSHZU3_NT4RlwW4dJDtHCk": {"n": "الليث للبلاستيك والمنظفات", "a": "الشهباء", "r": 4.2, "c": 40}, "ChIJUUjHdwL5NT4RwBaBeCuMCJk": {"n": "الليث للبلاستيك والمنظفات", "a": "العوامية", "r": 4.4, "c": 20}, "ChIJLVNyEsj_NT4Rg6h3MmcEDak": {"n": "ممدوح آل حمدان للبلاستيك والمنظفات والورقيات", "a": "أم الحمام", "r": 4.4, "c": 18}, "ChIJszHHjwUASj4R7CNdoa7rb_U": {"n": "كتشن زون", "a": "شارع القدس", "r": 4.3, "c": 590}, "ChIJ3xGh63H_NT4R_5EVW2x_KZM": {"n": "صيدلية الحسين", "a": "القلعة", "r": 4.6, "c": 246}, "ChIJrezZIOD_NT4RpgSpWCqaA9k": {"n": "صيدلية الحسن", "a": "الأنوار", "r": 4.5, "c": 137}, "ChIJ7XqeEgABSj4RiWHju1kmOVk": {"n": "صيدلية الفارابي", "a": "المجيدية", "r": 4.8, "c": 40}, "ChIJDYrZoZ3_NT4R12w-ItKOt3o": {"n": "صيدلية الرحاب", "a": "الشريعة", "r": 4.4, "c": 151}, "ChIJjQg8l-H_ST4RDlRItk9F7DY": {"n": "ركن القسمة للمياه والمشروبات (جملة)", "a": "عنك", "r": 4.7, "c": 25}, "ChIJ3xwLheD_NT4RTUX0LYvH4Ak": {"n": "أسواق المنتزه", "a": "أم الحمام", "r": 4.2, "c": 3874}, "ChIJWcqBBWkASj4RkafGovBomnc": {"n": "أسواق المنتزه", "a": "الرضا – شارع الرياض", "r": 4.3, "c": 3252}, "ChIJfaVYtpf_NT4RuqiTVmcoKGw": {"n": "أسواق المنتزه", "a": "الشهباء – طريق أحد", "r": 4.3, "c": 543}, "ChIJZ1ZPsHv_NT4RskgRACtWuxg": {"n": "أسواق المزرعة 15", "a": "القلعة", "r": 3.9, "c": 1688}, "ChIJo3UraicBSj4RfC6cVoLlXX4": {"n": "أسواق الچبرة", "a": "شارع القدس", "r": 4.2, "c": 277}};
+const RGROUPS=[{"id": "meat", "em": "🥩", "t": "ملاحم القطيف", "s": ["ChIJcWHTyK3_NT4ROllv35Tslfg", "ChIJPyImWIj_NT4RSP3-wSHiXIw", "ChIJRXlSYgL_NT4RgBuXwJo97e0", "ChIJSQ9Lk5z_NT4RlN53HtiyXFE", "ChIJZwVytQP_NT4Rs_RJJ0CB_I0", "ChIJmwJjN_3_NT4RlNW3j5gX-a4", "ChIJF3q3MFr_NT4RrtNJLBPyNZg"]}, {"id": "poultry", "em": "🍗", "t": "الدجاج الطازج", "s": ["ChIJ49dFxrkBSj4RiUv8mhN-i2U", "ChIJrXqiBAn_NT4Rol6Easy9Bxk", "ChIJZZP3EoYASj4RMgAnlCSGuns", "ChIJSXckoQUBSj4RJNWnaUgB07Q", "ChIJ1WO-CDT_NT4RE7BkAqVvXuE"]}, {"id": "fish", "em": "🐟", "t": "الأسماك والروبيان", "s": ["ChIJ7-O0upz_NT4Rpw_U03dKMrc", "ChIJDyomvY__NT4Rye1DxhUceM0", "ChIJ1aPWmJz_NT4RMVkf62JEnxo"]}, {"id": "produce", "em": "🥬", "t": "الخضار والفواكه", "s": ["ChIJ15oUPID_NT4R9h0afFTzoJk", "ChIJqaCiOuf_NT4RvIeHek6Ojic", "ChIJkTYHylkBSj4RjfHDgZ75u-U", "ChIJjxw6QGH_NT4ReVmECRtJ4mo", "ChIJr3U0LwD_NT4RBh8ynq-IyaY"]}, {"id": "bakery", "em": "🥖", "t": "المخابز", "s": ["ChIJH6JMPJoBSj4RycfL0zlxSKI", "ChIJ7a-vtPz_NT4RSomz26YzVhg", "ChIJJworIaD_NT4RfeRttSJAOPg", "ChIJt8Sxwbb_NT4R8HWBkkjcmMM"]}, {"id": "spice", "em": "🧂", "t": "العطارة والبهارات والحبوب", "s": ["ChIJvTsKSgD_NT4RpRMiEEayxOA", "ChIJo_DcIfABSj4RcWGuaibTaKw", "ChIJY28ZrVMBSj4REaoXmY02Isg", "ChIJHwgdgAIBSj4RWPXqFfqQibM"]}, {"id": "coffee", "em": "☕", "t": "القهوة والمحامص", "s": ["ChIJjYv4Gon_NT4Rzaq3gt_Zaz8", "ChIJvYY3pC4BSj4RhsVtABtRIXE", "ChIJaaY_QaQBSj4RFrSxjIzjXT0", "ChIJ_QqDwhz_NT4RvuVsvC7E9LI", "ChIJY28ZrVMBSj4REaoXmY02Isg"]}, {"id": "nuts", "em": "🥜", "t": "المكسرات والحلويات والتمور", "s": ["ChIJ18JKDAUASj4R1Y1-UHxzTSE", "ChIJQ3pMWgMASj4Rqjf6hqxNTrk", "ChIJ_w1tEKH_NT4RUA7jE-60xxs", "ChIJO8gWhNT4NT4R7ckb56VlB6s", "ChIJYY7JuwQASj4RDHK6UuFEd1w", "ChIJ_X35VQj_NT4RB4uCGUPnk8E"]}, {"id": "plastic", "em": "🧽", "t": "البلاستيك والورقيات والمنظفات", "s": ["ChIJm5h9SYr_NT4RHZ3srCSb6Q8", "ChIJdVT41ob9ST4RATExPE6Pio4", "ChIJLVNyEsj_NT4Rg6h3MmcEDak", "ChIJOTSHZU3_NT4RlwW4dJDtHCk", "ChIJPT4a520BSj4RC9mGIutrNvc", "ChIJUUjHdwL5NT4RwBaBeCuMCJk", "ChIJszHHjwUASj4R7CNdoa7rb_U"]}, {"id": "pharmacy", "em": "💊", "t": "الصيدليات (عناية شخصية وأطفال)", "s": ["ChIJ3xGh63H_NT4R_5EVW2x_KZM", "ChIJ7XqeEgABSj4RiWHju1kmOVk", "ChIJrezZIOD_NT4RpgSpWCqaA9k", "ChIJDYrZoZ3_NT4R12w-ItKOt3o"]}, {"id": "water", "em": "💧", "t": "المياه والمشروبات", "s": ["ChIJjQg8l-H_ST4RDlRItk9F7DY", "ChIJ3xwLheD_NT4RTUX0LYvH4Ak"]}, {"id": "market", "em": "🛒", "t": "السوبرماركت (ألبان، معلبات، زيوت، مجمدات…)", "s": ["ChIJ3xwLheD_NT4RTUX0LYvH4Ak", "ChIJWcqBBWkASj4RkafGovBomnc", "ChIJfaVYtpf_NT4RuqiTVmcoKGw", "ChIJZ1ZPsHv_NT4RskgRACtWuxg", "ChIJo3UraicBSj4RfC6cVoLlXX4"]}, {"id": "ramadan", "em": "🌙", "t": "مقاضي رمضان", "s": ["ChIJ3xwLheD_NT4RTUX0LYvH4Ak", "ChIJWcqBBWkASj4RkafGovBomnc", "ChIJt8Sxwbb_NT4R8HWBkkjcmMM", "ChIJYY7JuwQASj4RDHK6UuFEd1w", "ChIJ_X35VQj_NT4RB4uCGUPnk8E", "ChIJ15oUPID_NT4R9h0afFTzoJk"]}];
+const CAT2G={meat:"meat",poultry:"poultry",fish:"fish",fruits:"produce",veg:"produce",herbs:"produce",bakery:"bakery",spices:"spice",rice:"spice",tea:"coffee",snacks:"nuts",disposable:"plastic",paper:"plastic",clean:"plastic",care:"pharmacy",baby:"pharmacy",drinks:"water",dairy:"market",canned:"market",oil:"market",pasta:"market",breakfast:"market",frozen:"market",ramadan:"ramadan"};
+const TRIP=["fish","meat","poultry","produce","bakery","spice","coffee","nuts","market","ramadan","water","plastic","pharmacy"];
+const GBY=Object.fromEntries(RGROUPS.map(g=>[g.id,g]));
+const mapUrl=pid=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(STORES[pid].n+" القطيف")+"&query_place_id="+pid;
+
+const PREP={
+ fish:["بدون تجهيز","منظّف كامل","منظّف ومقطّع","شرائح (ستيك)","فيليه","للقلي","للشوي","للصالونة"],
+ shrimp:["بدون تجهيز","مقشّر","مقشّر ومنظّف (بدون عرق)","بالقشر"],
+ sea:["بدون تجهيز","منظّف"],
+ meat:["بدون تجهيز","مكعبات","مفروم","للمندي/الكبسة","للمرق","ستيك/شرائح","مع العظم","بدون عظم","قطع كبيرة"],
+ offal:["بدون تجهيز","مقطّع","شرائح"],
+ chicken:["بدون تجهيز","كامل","مقطّع 4","مقطّع 8","مقطّع للشوي","بدون جلد"],
+ breast:["بدون تجهيز","شرائح","مكعبات","فيليه رقيق"]
+};
+function prepOf(cid,n){
+  if(cid==="fish"){if(n.includes("روبيان"))return PREP.shrimp;if(/كاليماري|سلطعون|استاكوزا/.test(n))return PREP.sea;if(n.includes("فيليه"))return null;return PREP.fish}
+  if(cid==="meat"){if(/كبدة|كلاوي/.test(n))return PREP.offal;if(/برجر|كفتة|نقانق|مفروم/.test(n))return null;return PREP.meat}
+  if(cid==="poultry"||cid==="frozen"){if(modeOf(cid,n)==="g")return PREP.chicken;if(cid==="poultry"&&n.includes("صدور"))return PREP.breast}
+  return null;
+}
+function kgOf(u){if(u==="ربع كيلو")return .25;if(u==="نص كيلو")return .5;if(u==="كيلو")return 1;if(u==="كيلو ونص")return 1.5;const m=parseFloat(u);return isNaN(m)?1:m}
+function kgLabel(x){for(const w of WEIGHTS)if(Math.abs(kgOf(w)-x)<1e-9)return w;return (Math.round(x*100)/100)+" كيلو"}
+
+const KEY="aptShopList_v1";
+let state={sel:{},custom:{},closed:{},pref:{},lists:{},shop:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sel)state=Object.assign(state,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};schedulePush()};
+const openNotes=new Set();
+
+const cats=DATA.map(([id,em,name,items,unit])=>({id,em,name,unit,items:items.split("،").map(s=>s.trim()).filter(Boolean)}));
+const CBY=Object.fromEntries(cats.map(c=>[c.id,c]));
+const $=s=>document.querySelector(s);
+const main=$("#main"),chips=$("#chips");
+let filterCat="all",query="";
+
+function norm(s){return s.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ًٌٍَُِّْ]/g,"").toLowerCase()}
+function itemKey(cid,name){return cid+"|"+name}
+function allItems(c){return c.items.concat(state.custom[c.id]||[])}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function selCount(){return Object.keys(state.sel).length}
+
+function qtyHTML(c,n,v){
+  const m=modeOf(c.id,n);
+  if(m==="w"){const cur=v?v.u:"كيلو";const opts=WEIGHTS.includes(cur)?WEIGHTS:[cur,...WEIGHTS];return `<div class="qty"><select class="u wsel">${opts.map(w=>`<option${cur===w?" selected":""}>${esc(w)}</option>`).join("")}</select></div>`}
+  const step=`<button data-d="-1" aria-label="أقل">−</button><input class="qn" inputmode="decimal" value="${v?v.q:1}"><button data-d="1" aria-label="أكثر">+</button>`;
+  if(m==="g"){const cur=v&&v.g?v.g:1000;return `<div class="qty">${step}<select class="g">${GRAMS.map(g=>`<option value="${g}"${+cur===g?" selected":""}>${g} جم</option>`).join("")}</select></div>`}
+  return `<div class="qty">${step}<select class="u">${UNITS.map(u=>`<option${(v?v.u:c.unit)===u?" selected":""}>${u}</option>`).join("")}</select></div>`;
+}
+function exHTML(c,n,v){
+  if(!v)return "";
+  const pr=prepOf(c.id,n);
+  const ps=pr?`<select class="p" aria-label="التجهيز">${pr.map(o=>`<option${(v.p||pr[0])===o?" selected":""}>${o}</option>`).join("")}</select>`:"";
+  const open=v.nt||openNotes.has(itemKey(c.id,n));
+  return `<div class="ex">${ps}${open?`<input class="nt" placeholder="ملاحظة: ماركة، حجم، بديل…" value="${esc(v.nt||"")}">`:`<button class="ntb" type="button">📝 ملاحظة</button>`}</div>`;
+}
+function itemHTML(c,n,nq){
+  const k=itemKey(c.id,n),v=state.sel[k],isC=(state.custom[c.id]||[]).includes(n);
+  let label=esc(n);
+  if(nq){const i=norm(n).indexOf(nq);if(i>=0)label=esc(n.slice(0,i))+'<span class="hl">'+esc(n.slice(i,i+nq.length))+'</span>'+esc(n.slice(i+nq.length))}
+  return `<div class="it${v?" sel":""}${isC?" custom":""}" data-k="${esc(k)}">
+    <label><input type="checkbox"${v?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}</span></label>
+    ${qtyHTML(c,n,v)}${exHTML(c,n,v)}</div>`;
+}
+function render(){
+  document.body.classList.toggle("shopping",!!state.shop);
+  if(state.shop){renderShop();return}
+  const nq=norm(query.trim());
+  let html="",shown=0;
+  cats.forEach(c=>{
+    if(filterCat!=="sel"&&filterCat!=="all"&&filterCat!==c.id)return;
+    let list=allItems(c);
+    if(filterCat==="sel")list=list.filter(n=>state.sel[itemKey(c.id,n)]);
+    if(nq)list=list.filter(n=>norm(n).includes(nq));
+    if((nq||filterCat==="sel")&&!list.length)return;
+    shown++;
+    const cnt=allItems(c).filter(n=>state.sel[itemKey(c.id,n)]).length;
+    const closed=state.closed[c.id]&&!nq&&filterCat!=="sel";
+    html+=`<section class="cat${closed?" closed":""}" id="c-${c.id}" data-cat="${c.id}">
+      <div class="cat-h" data-toggle="${c.id}"><span class="em">${c.em}</span><span class="nm">${c.name}</span>
+      <span class="cnt${cnt?" has":""}">${cnt?cnt+" مختار":list.length+" صنف"}</span><span class="arr">‹</span></div>
+      <div class="items">${list.map(n=>itemHTML(c,n,nq)).join("")}`;
+    if(filterCat!=="sel")html+=`<form class="add" data-add="${c.id}"><input placeholder="أضف صنف غير موجود في ${c.name}…"><button>إضافة</button></form>`;
+    html+=`</div></section>`;
+  });
+  main.innerHTML=shown?html:`<div class="empty">${filterCat==="sel"?"لم تختر أي صنف بعد.":"لا توجد نتائج — يمكنك إضافة الصنف يدوياً من داخل القسم المناسب."}</div>`;
+  renderChips();updateBar();
+}
+function refreshRow(it){
+  const [cid,...rest]=it.dataset.k.split("|"),n=rest.join("|"),c=CBY[cid];
+  const tmp=document.createElement("div");tmp.innerHTML=itemHTML(c,n,norm(query.trim()));
+  it.replaceWith(tmp.firstElementChild);
+  const sec=document.getElementById("c-"+cid);
+  if(sec){const cnt=allItems(c).filter(x=>state.sel[itemKey(cid,x)]).length,el=sec.querySelector(".cnt");el.textContent=cnt?cnt+" مختار":allItems(c).length+" صنف";el.classList.toggle("has",!!cnt)}
+  renderChips();updateBar();
+}
+function renderChips(){
+  let h=`<button class="chip${filterCat==="all"?" on":""}" data-f="all">الكل</button><button class="chip${filterCat==="sel"?" on":""}" data-f="sel">✔ المختار<b>${selCount()}</b></button>`;
+  cats.forEach(c=>{const n=allItems(c).filter(x=>state.sel[itemKey(c.id,x)]).length;
+    h+=`<button class="chip${filterCat===c.id?" on":""}" data-f="${c.id}">${c.em} ${c.name}${n?`<b>${n}</b>`:""}</button>`});
+  chips.innerHTML=h;
+}
+function updateBar(){
+  const keys=Object.keys(state.sel);
+  $("#total").textContent=keys.length;
+  const cu=new Set(keys.map(k=>k.split("|")[0])).size;
+  $("#catsUsed").textContent=cu?`في ${cu} قسم`:"";
+  $("#genBtn").disabled=!keys.length;$("#shopBtn").disabled=!keys.length&&!state.shop;
+}
+
+/* ---------- selected items helpers ---------- */
+function selectedByCat(){const out=[];cats.forEach(c=>{const l=allItems(c).filter(n=>state.sel[itemKey(c.id,n)]);if(l.length)out.push({c,items:l})});return out}
+function pickStore(gid){const g=GBY[gid];return state.pref[gid]&&g.s.includes(state.pref[gid])?state.pref[gid]:g.s[0]}
+function byStore(){ // [{pid, ems, items:[{c,n}]}] merged by chosen store, in trip order
+  const map=new Map();
+  TRIP.forEach(gid=>{
+    selectedByCat().filter(x=>CAT2G[x.c.id]===gid).forEach(x=>{
+      const pid=pickStore(gid);if(!map.has(pid))map.set(pid,{pid,ems:[],gids:[],items:[]});
+      const e=map.get(pid);if(!e.gids.includes(gid)){e.gids.push(gid);e.ems.push(GBY[gid].em)}
+      x.items.forEach(n=>e.items.push({c:x.c,n}));
+    });
+  });
+  return [...map.values()];
+}
+function fmtQ(q){return Number.isInteger(q)?q:(Math.round(q*100)/100).toString()}
+function qtyStr(c,n,v){const m=modeOf(c.id,n);return m==="w"?v.u:m==="g"?`${fmtQ(v.q)} حبة (${v.g||1000} جرام)`:`${fmtQ(v.q)} ${v.u}`}
+function extraStr(c,n,v){let s="";const pr=prepOf(c.id,n);if(pr&&v.p&&v.p!==pr[0])s+=` — ${v.p}`;if(v.nt)s+=` (ملاحظة: ${v.nt})`;return s}
+
+/* ---------- shopping mode ---------- */
+function renderShop(){
+  const groups=byStore();let all=0,done=0;
+  groups.forEach(g=>g.items.forEach(({c,n})=>{all++;if(state.sel[itemKey(c.id,n)].done)done++}));
+  let h=`<div class="prog"><div class="pt"><b>🛍️ وضع التسوق</b><span>اشتريت ${done} من ${all}</span></div><div class="pb"><i style="width:${all?done/all*100:0}%"></i></div><p class="sub">اضغط على الصنف بعد ما تاخذه. الرسالة والترتيب حسب المحلات المعتمدة.</p></div>`;
+  groups.forEach(g=>{
+    const st=STORES[g.pid];
+    const rows=g.items.map(({c,n})=>({c,n,v:state.sel[itemKey(c.id,n)]})).sort((a,b)=>(a.v.done?1:0)-(b.v.done?1:0));
+    const left=rows.filter(r=>!r.v.done).length;
+    h+=`<section class="cat shop"><div class="cat-h"><span class="em">${g.ems.join("")}</span><span class="nm">${esc(st.n)}<small>${esc(st.a)}</small></span><span class="cnt${left?" has":""}">${left?`باقي ${left} من ${rows.length}`:"✔ خلصت"}</span><a class="maplink" href="${mapUrl(g.pid)}" target="_blank" rel="noopener">📍</a></div>
+    <div class="items">${rows.map(({c,n,v})=>`<button class="shi${v.done?" done":""}" data-k="${esc(itemKey(c.id,n))}"><span class="ck">${v.done?"✔":""}</span><span class="ic">${iconFor(n,c)}</span><span class="t">${esc(n)}<small>${esc(qtyStr(c,n,v)+extraStr(c,n,v))}</small></span></button>`).join("")}</div></section>`;
+  });
+  main.innerHTML=groups.length?h:`<div class="empty">ما فيه أصناف مختارة.</div>`;
+  $("#total").textContent=all;$("#catsUsed").textContent=`· اشتريت ${done}`;
+}
+$("#shopBtn").addEventListener("click",()=>{state.shop=!state.shop;save();window.scrollTo(0,0);render();$("#shopBtn").textContent=state.shop?"↩ القائمة":"🛍️ وضع التسوق"});
+$("#doneClear").addEventListener("click",()=>{let n=0;for(const k in state.sel)if(state.sel[k].done){delete state.sel[k];n++}save();render();toast(n?`انحذف ${n} صنف مشترى من القائمة`:"ما فيه أصناف مشتراة")});
+$("#doneReset").addEventListener("click",()=>{for(const k in state.sel)delete state.sel[k].done;save();render()});
+
+/* ---------- events (list mode) ---------- */
+main.addEventListener("click",e=>{
+  const sh=e.target.closest(".shi");
+  if(sh){const v=state.sel[sh.dataset.k];if(v){v.done=!v.done;save();render()}return}
+  const t=e.target.closest("[data-toggle]");
+  if(t){const id=t.dataset.toggle;state.closed[id]=!state.closed[id];save();t.parentElement.classList.toggle("closed");return}
+  const nb=e.target.closest(".ntb");
+  if(nb){const it=nb.closest(".it"),v=state.sel[it.dataset.k];openNotes.add(it.dataset.k);const tmp=document.createElement("div");tmp.innerHTML=`<input class="nt" placeholder="ملاحظة: ماركة، حجم، بديل…">`;const inp=tmp.firstElementChild;nb.replaceWith(inp);inp.focus();return}
+  const b=e.target.closest(".qty button");
+  if(b){e.preventDefault();const it=b.closest(".it"),k=it.dataset.k,inp=it.querySelector(".qn");
+    let q=Math.max(0.5,(parseFloat(inp.value)||1)+(+b.dataset.d));inp.value=q;if(state.sel[k]){state.sel[k].q=q;save()}}
+});
+main.addEventListener("input",e=>{if(e.target.classList.contains("nt")){const it=e.target.closest(".it"),v=state.sel[it.dataset.k];if(v){v.nt=e.target.value.trim();save()}}});
+main.addEventListener("change",e=>{
+  const it=e.target.closest(".it");if(!it)return;const k=it.dataset.k;
+  if(e.target.type==="checkbox"){
+    if(e.target.checked){const qi=it.querySelector(".qn"),us=it.querySelector("select.u"),gs=it.querySelector("select.g");state.sel[k]={q:qi?(parseFloat(qi.value)||1):1,u:us?us.value:"حبة",t:Date.now()};if(gs)state.sel[k].g=+gs.value}
+    else delete state.sel[k];
+    save();
+    if(filterCat==="sel"&&!e.target.checked)render();else refreshRow(it);
+    return;
+  }
+  const v=state.sel[k];if(!v)return;
+  if(e.target.tagName==="SELECT"){const cl=e.target.classList;if(cl.contains("g"))v.g=+e.target.value;else if(cl.contains("p"))v.p=e.target.value;else v.u=e.target.value}
+  else if(e.target.classList.contains("qn"))v.q=parseFloat(e.target.value)||1;
+  save();
+});
+main.addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target,cid=f.dataset.add,inp=f.querySelector("input"),v=inp.value.trim();
+  if(!v)return;const c=CBY[cid];
+  if(!allItems(c).includes(v)){(state.custom[cid]=state.custom[cid]||[]).push(v)}
+  state.sel[itemKey(cid,v)]={q:1,u:modeOf(cid,v)==="w"?"كيلو":c.unit,t:Date.now()};save();render();toast("تمت إضافة «"+v+"»");
+});
+chips.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filterCat=b.dataset.f;render();window.scrollTo({top:0,behavior:"smooth"})});
+$("#q").addEventListener("input",e=>{query=e.target.value;render()});
+$("#toggleAll").addEventListener("click",e=>{
+  const anyOpen=cats.some(c=>!state.closed[c.id]);
+  cats.forEach(c=>state.closed[c.id]=anyOpen);save();render();
+  e.target.textContent=anyOpen?"فتح الكل":"طي الكل";
+});
+function armed(btn,label,fn){if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;btn.classList.remove("warn");fn();return}
+  btn.dataset.arm=1;btn.textContent="تأكيد؟";btn.classList.add("warn");setTimeout(()=>{if(btn.isConnected&&btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;btn.classList.remove("warn")}},3000)}
+$("#clearBtn").addEventListener("click",e=>{
+  if(!selCount()){toast("لا توجد اختيارات");return}
+  armed(e.currentTarget,"مسح",()=>{state.sel={};save();render();toast("تم مسح الاختيارات")});
+});
+
+/* ---------- message ---------- */
+function buildMsg(){
+  const showQ=$("#optQty").checked,num=$("#optNum").checked,box=$("#optBox").checked,byS=$("#optBy").value==="store";
+  const ds=new Date().toLocaleDateString("ar-SA-u-ca-gregory",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  let out=`🛒 *قائمة مشتريات الشقة*\n📅 ${ds}\n`,i=0;
+  const line=(c,n)=>{i++;const v=state.sel[itemKey(c.id,n)];const pre=box?"☐ ":num?`${i}. `:"• ";return `${pre}${n}${showQ?` — ${qtyStr(c,n,v)}`:""}${extraStr(c,n,v)}\n`};
+  if(byS){
+    byStore().forEach((g,idx)=>{const st=STORES[g.pid];out+=`\n${g.ems.join("")} *${idx+1}) ${st.n}* — ${st.a} (${g.items.length})\n`;g.items.forEach(({c,n})=>out+=line(c,n))});
+  }else{
+    selectedByCat().forEach(({c,items})=>{out+=`\n${c.em} *${c.name}* (${items.length})\n`;items.forEach(n=>out+=line(c,n))});
+  }
+  out+=`\n━━━━━━━━━━\nالإجمالي: ${i} صنف`;
+  if($("#optRec").checked&&!byS)out+=recText();
+  return out;
+}
+function recGroups(){const used={};selectedByCat().forEach(({c,items})=>{const g=CAT2G[c.id];if(g)(used[g]=used[g]||[]).push(...items)});
+  return TRIP.filter(g=>used[g]).map(g=>({...GBY[g],items:used[g]}))}
+function renderRecs(){const gs=recGroups(),el=$("#recs");
+  if(!gs.length){el.innerHTML="";return}
+  el.innerHTML=`<h3>📍 محلات مقترحة في القطيف حسب اختياراتك</h3><p class="sub" style="margin:-4px 0 10px">اضغط «اعتماد» على المحل اللي تبيه، والرسالة حسب المحل ووضع التسوق يمشون عليه.</p>`+gs.map(g=>{const cur=pickStore(g.id);return `<div class="rg"><div class="rgh">${g.em} ${esc(g.t)}</div><div class="rgi">لـ: ${esc(g.items.slice(0,6).join("، "))}${g.items.length>6?"…":""}</div>
+   <div class="rs">${g.s.map(pid=>{const x=STORES[pid],on=pid===cur;return `<div class="st${on?" on":""}"><b>${esc(x.n)}</b><span>${esc(x.a)}${x.r?` · ★ ${x.r} (${x.c})`:""}</span><div class="sta"><a href="${mapUrl(pid)}" target="_blank" rel="noopener">الخريطة ↗</a><button data-g="${g.id}" data-pid="${pid}">${on?"✔ معتمد":"اعتماد"}</button></div></div>`}).join("")}</div></div>`}).join("")+
+   `<div class="notes"><b>📝 ملاحظات</b><ul>
+<li>ما فيه فرع للحسين توب اب في القطيف، وأقرب فرع له في الدمام بحي المحمدية، ومكتوب جنبه إنه في الدمام.</li>
+<li>اسم «سوبريم» في قسم الأسماك حسب التسمية المحلية، وما فيه مصدر مكتوب يؤكده.</li>
+<li>التقييمات وأوقات الدوام ممكن تتغير، فتأكد من أوقات الدوام في الخريطة قبل ما تروح للمحل.</li>
+</ul></div><p class="attr">بيانات المحلات والتقييمات من خرائط Google (نوفمبر 2026).</p>`}
+$("#recs").addEventListener("click",e=>{const b=e.target.closest("button[data-pid]");if(!b)return;state.pref[b.dataset.g]=b.dataset.pid;save();renderRecs();setMsg()});
+function recText(){const gs=recGroups();if(!gs.length)return "";
+  return "\n\n📍 *محلات مقترحة في القطيف*\n"+gs.map(g=>{const cur=pickStore(g.id);const order=[cur,...g.s.filter(p=>p!==cur)];return `${g.em} ${g.t}: `+order.slice(0,3).map(pid=>`${STORES[pid].n} (${STORES[pid].a})`).join("، ")}).join("\n")}
+function setMsg(){const m=buildMsg();$("#msg").value=m;$("#waBtn").href="https://wa.me/?text="+encodeURIComponent(m);$("#optRecL").style.display=$("#optBy").value==="store"?"none":""}
+$("#msg").addEventListener("input",()=>{$("#waBtn").href="https://wa.me/?text="+encodeURIComponent($("#msg").value)});
+function openModal(){setMsg();renderRecs();$("#modal").classList.add("open")}
+$("#genBtn").addEventListener("click",openModal);
+["optQty","optNum","optBox","optRec","optBy"].forEach(id=>$("#"+id).addEventListener("change",setMsg));
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest(".modal").classList.remove("open")));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")}));
+$("#copyBtn").addEventListener("click",async()=>{
+  const t=$("#msg").value;
+  if(window.AndroidBridge){AndroidBridge.copy(t);toast("تم نسخ الرسالة ✅");return}
+  try{await navigator.clipboard.writeText(t);toast("تم نسخ الرسالة ✅")}
+  catch(e){const ta=$("#msg");ta.select();try{document.execCommand("copy");toast("تم نسخ الرسالة ✅")}catch(_){toast("انسخ النص يدوياً")}}
+});
+$("#selBtn").addEventListener("click",()=>{const t=$("#msg");t.focus();t.select();t.setSelectionRange(0,t.value.length)});
+if(navigator.share){const b=$("#shareBtn");b.style.display="block";b.addEventListener("click",async()=>{try{await navigator.share({title:"قائمة المشتريات",text:$("#msg").value})}catch(e){}})}
+$("#dlBtn").addEventListener("click",()=>{
+  try{const blob=new Blob(["﻿"+$("#msg").value.replace(/\*/g,"")],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="مشتريات-"+new Date().toISOString().slice(0,10)+".txt";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast("تم حفظ الملف")}catch(e){toast("تعذر الحفظ — استخدم النسخ")}
+});
+
+/* ---------- saved lists ---------- */
+function scaleSel(sel,m){const out={};for(const k in sel){const v={...sel[k]};delete v.done;delete v.ntOpen;const [cid,...r]=k.split("|"),n=r.join("|");
+  if(m!==1){if(modeOf(cid,n)==="w")v.u=kgLabel(kgOf(v.u)*m);else v.q=Math.round(v.q*m*100)/100}out[k]=v}return out}
+function renderLists(){
+  const names=Object.keys(state.lists).sort((a,b)=>state.lists[b].t-state.lists[a].t);
+  $("#listsBox").innerHTML=names.length?names.map(nm=>{const L=state.lists[nm],cnt=Object.keys(L.sel).length,d=new Date(L.t).toLocaleDateString("ar-SA-u-ca-gregory",{day:"numeric",month:"short"});
+    return `<div class="li" data-n="${esc(nm)}"><div class="lih"><b>${esc(nm)}</b><span>${cnt} صنف · ${d}</span></div><div class="lia">
+    <button data-a="open" class="primary sm">فتح</button><button data-a="merge" class="ghost sm">دمج مع الحالية</button><button data-a="upd" class="ghost sm">تحديث بالحالية</button><button data-a="del" class="ghost sm">حذف</button></div></div>`}).join("")
+    :`<div class="empty" style="padding:16px">ما عندك قوائم محفوظة. اختر أصنافك ثم احفظها هنا باسم مثل «المقاضي الشهرية» أو «مقاضي رمضان».</div>`;
+}
+$("#listsBtn").addEventListener("click",()=>{renderLists();$("#listsModal").classList.add("open")});
+$("#saveListBtn").addEventListener("click",()=>{
+  const nm=$("#listName").value.trim();if(!nm){toast("اكتب اسم للقائمة");$("#listName").focus();return}
+  if(!selCount()){toast("اختر أصناف أول");return}
+  state.lists[nm]={sel:scaleSel(state.sel,1),t:Date.now()};save();$("#listName").value="";renderLists();toast("تم حفظ «"+nm+"»");
+});
+$("#listsBox").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;const nm=b.closest(".li").dataset.n,L=state.lists[nm],m=+$("#mult").value||1;
+  const a=b.dataset.a;
+  if(a==="open"){state.sel=scaleSel(L.sel,m);save();render();$("#listsModal").classList.remove("open");toast(`فتحت «${nm}»${m!==1?` × ${m}`:""}`)}
+  else if(a==="merge"){const add=scaleSel(L.sel,m);for(const k in add){if(!state.sel[k])state.sel[k]=add[k];else{const [cid,...r]=k.split("|"),n=r.join("|");if(modeOf(cid,n)==="w")state.sel[k].u=kgLabel(kgOf(state.sel[k].u)+kgOf(add[k].u));else state.sel[k].q+=add[k].q}}save();render();$("#listsModal").classList.remove("open");toast("تم الدمج")}
+  else if(a==="upd"){if(!selCount()){toast("القائمة الحالية فاضية");return}armed(b,"تحديث بالحالية",()=>{L.sel=scaleSel(state.sel,1);L.t=Date.now();save();renderLists();toast("تم التحديث")})}
+  else if(a==="del")armed(b,"حذف",()=>{delete state.lists[nm];save();renderLists()});
+});
+$("#multCur").addEventListener("click",()=>{const m=+$("#mult").value||1;if(m===1){toast("اختر مضاعف أكبر من 1");return}if(!selCount()){toast("القائمة فاضية");return}state.sel=scaleSel(state.sel,m);save();render();toast(`ضاعفت الكميات × ${m}`)});
+
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
+if(state.shop)$("#shopBtn").textContent="↩ القائمة";
+render();
+/* ---------- shared list sync (Firebase Firestore) ---------- */
+const FB_CFG={apiKey:"AIzaSyAXCbEgwW5GzfB_1DF9UNyuLLrwwMbSxes",authDomain:"shopping-list-52f5f.firebaseapp.com",projectId:"shopping-list-52f5f",storageBucket:"shopping-list-52f5f.firebasestorage.app",messagingSenderId:"880526448285",appId:"1:880526448285:web:08494830329a9f0525e674"};
+const FB_V="10.12.2";
+const PUBLIC_URL="https://ali4777.github.io/shopping-list/";
+const SYNC_KEY="aptShopSync_v1";
+let sync={code:null,base:null};
+try{const s=JSON.parse(localStorage.getItem(SYNC_KEY));if(s&&s.code)sync=s}catch(e){}
+const saveSync=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catch(e){}};
+let FB=null,db=null,unsub=null,pushT=null,netState="off",pendingRender=false;
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const J=o=>JSON.stringify(o===undefined?null:o);
+function shared(){return {sel:state.sel,custom:state.custom,pref:state.pref,lists:state.lists}}
+function diffMap(cur,base){const ch={};cur=cur||{};base=base||{};for(const k in cur)if(J(cur[k])!==J(base[k]))ch[k]=cur[k];for(const k in base)if(!(k in cur))ch[k]=null;return ch}
+function pendingLocal(){if(!sync.base)return null;const b=sync.base,s=shared();
+  const p={sel:diffMap(s.sel,b.sel)};for(const f of ["custom","pref","lists"])if(J(s[f])!==J(b[f]||{}))p[f]=s[f];
+  return (Object.keys(p.sel).length||p.custom||p.pref||p.lists)?p:null}
+function newCode(){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint32Array(24));for(const x of r)s+=a[x%a.length];return s}
+function shareLink(){return PUBLIC_URL+"?l="+sync.code}
+function setNet(s){netState=s;const p=$("#syncPill");if(!p)return;
+  const m={off:["⚪","قائمة على هذا الجهاز فقط"],wait:["🟡","مشتركة · بانتظار الإنترنت"],on:["🟢","مشتركة · متزامنة"],err:["🔴","مشتركة · خطأ في الاتصال"]}[s];
+  p.textContent=m[0]+" "+m[1];p.className="pill "+s}
+async function loadFB(){
+  if(FB)return FB;
+  const app=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`);
+  const fs=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-firestore.js`);
+  const a=app.initializeApp(FB_CFG);db=fs.getFirestore(a);FB=fs;return fs;
+}
+function schedulePush(){if(!sync.code)return;clearTimeout(pushT);pushT=setTimeout(push,500)}
+async function push(){
+  if(!sync.code||!FB||!sync.base)return;
+  const p=pendingLocal();if(!p)return;
+  const args=[];
+  for(const k in p.sel)args.push(new FB.FieldPath("sel",k),p.sel[k]===null?FB.deleteField():p.sel[k]);
+  for(const f of ["custom","pref","lists"])if(p[f])args.push(f,p[f]);
+  args.push("ts",FB.serverTimestamp());
+  const snap=clone(shared());
+  try{await FB.updateDoc(FB.doc(db,"lists",sync.code),...args);
+    // base moves forward only for what we sent
+    for(const k in p.sel){if(p.sel[k]===null)delete sync.base.sel[k];else sync.base.sel[k]=clone(p.sel[k])}
+    for(const f of ["custom","pref","lists"])if(p[f])sync.base[f]=clone(snap[f]);
+    saveSync();setNet("on");
+  }catch(e){console.warn("push",e);setNet(navigator.onLine?"err":"wait");setTimeout(schedulePush,5000)}
+}
+function applyRemote(d){
+  const p=pendingLocal();
+  sync.base={sel:clone(d.sel),custom:clone(d.custom),pref:clone(d.pref),lists:clone(d.lists)};saveSync();
+  state.sel=clone(d.sel);state.custom=clone(d.custom);state.pref=clone(d.pref);state.lists=clone(d.lists);
+  if(p){for(const k in p.sel){if(p.sel[k]===null)delete state.sel[k];else state.sel[k]=p.sel[k]}for(const f of ["custom","pref","lists"])if(p[f])state[f]=p[f];schedulePush()}
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  refreshUI();
+}
+function refreshUI(){
+  const a=document.activeElement;
+  if(a&&main.contains(a)&&a.tagName==="INPUT"){pendingRender=true;return}
+  render();
+  if($("#modal").classList.contains("open")&&document.activeElement!==$("#msg")){setMsg();renderRecs()}
+  if($("#listsModal").classList.contains("open"))renderLists();
+}
+main.addEventListener("focusout",()=>{if(pendingRender){pendingRender=false;setTimeout(()=>{if(!(document.activeElement&&main.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"))render();else pendingRender=true},50)}});
+async function connect(code,mode){ // mode: "create" | "join"
+  setNet("wait");
+  let fs;try{fs=await loadFB()}catch(e){console.warn(e);setNet("wait");toast("ما قدرت أتصل — بحاول لما يرجع الإنترنت");setTimeout(()=>connect(code,mode),8000);return false}
+  const ref=fs.doc(db,"lists",code);
+  if(mode==="create"){
+    const data={...clone(shared()),created:fs.serverTimestamp(),ts:fs.serverTimestamp()};
+    try{await fs.setDoc(ref,data)}catch(e){console.warn(e);setNet("err");toast("تعذر إنشاء القائمة المشتركة");return false}
+    sync={code,base:clone(shared())};saveSync();
+  }else{
+    let snap;try{snap=await fs.getDoc(ref)}catch(e){console.warn(e);setNet(navigator.onLine?"err":"wait");setTimeout(()=>connect(code,mode),8000);return false}
+    if(!snap.exists()){setNet(sync.code===code?"err":"off");toast("الكود غير صحيح أو القائمة غير موجودة");return false}
+    if(sync.code!==code){sync={code,base:null};} // fresh join: remote wins
+    const d=snap.data();
+    if(!sync.base){sync.base={sel:{},custom:{},pref:{},lists:{}};state.sel={};state.custom={};state.pref={};state.lists={}}
+    applyRemote(d);
+  }
+  if(unsub)unsub();
+  unsub=fs.onSnapshot(ref,{includeMetadataChanges:false},s=>{
+    if(!s.exists())return;
+    if(s.metadata.hasPendingWrites)return;
+    applyRemote(s.data());setNet("on");
+  },e=>{console.warn(e);setNet("err")});
+  setNet("on");renderSync();
+  return true;
+}
+function disconnect(){if(unsub)unsub();unsub=null;sync={code:null,base:null};saveSync();setNet("off");renderSync();
+  try{const u=new URL(location.href);u.searchParams.delete("l");history.replaceState(null,"",u)}catch(e){}}
+function parseCode(t){t=(t||"").trim();const m=t.match(/[?&]l=([a-z0-9]{20,})/i);if(m)return m[1].toLowerCase();if(/^[a-z0-9]{20,}$/i.test(t))return t.toLowerCase();return null}
+function renderSync(){
+  const el=$("#syncBox");if(!el)return;
+  if(sync.code){
+    const link=shareLink();
+    el.innerHTML=`<p>هذي القائمة <b>مشتركة</b>. أي شخص يفتح الرابط هذا يشوف نفس القائمة ويعدّل عليها، وأي تأشير أو تعديل يوصل للثاني مباشرة.</p>
+    <div class="linkbox" dir="ltr">${esc(link)}</div>
+    <div class="acts"><button class="primary" id="sCopy">📋 نسخ الرابط</button><a class="wa" id="sWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("قائمة مشترياتنا المشتركة 🛒\n"+link)}">إرسال الرابط واتساب</a></div>
+    <p class="sub">🔒 القائمة محمية بالكود الطويل اللي في الرابط — لا ترسله إلا للي تبيه يشوفها.</p>
+    <button class="ghost" id="sOff" style="width:100%;margin-top:6px">فصل هذا الجهاز عن القائمة المشتركة</button>`;
+  }else{
+    el.innerHTML=`<p>شارك القائمة مع زوجتك أو أي شخص: كل واحد يعدّل من جواله والتغييرات تظهر عند الثاني فوراً — حتى التأشير في وضع التسوق.</p>
+    <button class="primary" id="sNew" style="width:100%">➕ إنشاء قائمة مشتركة من اختياراتي الحالية</button>
+    <p class="sub" style="margin:14px 0 6px">أو انضم لقائمة موجودة (الصق الرابط أو الكود):</p>
+    <div class="row" style="margin-top:0"><input id="sJoin" dir="ltr" placeholder="https://…?l=…"><button class="ghost" id="sJoinBtn">انضمام</button></div>
+    <p class="sub">عند الانضمام تُستبدل قائمتك الحالية على هذا الجهاز بالقائمة المشتركة.</p>`;
+  }
+}
+$("#syncBox").addEventListener("click",async e=>{
+  const id=e.target.id;
+  if(id==="sNew"){e.target.disabled=true;const code=newCode();if(await connect(code,"create")){history.replaceState(null,"","?l="+code);toast("تم إنشاء القائمة المشتركة ✅")}else e.target.disabled=false}
+  else if(id==="sJoinBtn"){const c=parseCode($("#sJoin").value);if(!c){toast("الصق الرابط أو الكود كامل");return}if(await connect(c,"join")){history.replaceState(null,"","?l="+c);toast("انضميت للقائمة المشتركة ✅")}}
+  else if(id==="sCopy"){const t=shareLink();if(window.AndroidBridge){AndroidBridge.copy(t);toast("تم نسخ الرابط");return}try{await navigator.clipboard.writeText(t);toast("تم نسخ الرابط")}catch(_){toast(t)}}
+  else if(id==="sOff")armed(e.target,"فصل هذا الجهاز عن القائمة المشتركة",()=>{disconnect();toast("انفصل الجهاز — القائمة باقية عندك محلياً")});
+});
+$("#syncBtn").addEventListener("click",()=>{renderSync();$("#syncModal").classList.add("open")});
+$("#syncPill").addEventListener("click",()=>{renderSync();$("#syncModal").classList.add("open")});
+window.addEventListener("online",()=>{if(sync.code){if(!FB)connect(sync.code,"join");else schedulePush()}});
+(function initSync(){
+  let urlCode=null;try{urlCode=parseCode(new URL(location.href).searchParams.get("l")?"?l="+new URL(location.href).searchParams.get("l"):"")}catch(e){}
+  if(urlCode&&urlCode!==sync.code){connect(urlCode,"join").then(ok=>{if(ok)toast("انضميت للقائمة المشتركة ✅")});return}
+  if(sync.code){setNet("wait");connect(sync.code,"join")}else setNet("off");
+})();
+
+</script>
+</body>
+</html>
