@@ -102,7 +102,7 @@ body.shopping .bar .sum{flex:1 1 100%}body.shopping .bar button{flex:1}
 .ex select,.ex input,.ntb{font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:6px 8px}
 .ex input{flex:1;min-width:0}.ntb{font-size:.85rem;cursor:pointer;color:var(--muted)}
 .ex select{font-size:.85rem;max-width:55%}
-body.shopping header .search,body.shopping header .chips,body.shopping #toggleAll,body.shopping #clearBtn,body.shopping #listsBtn,body.shopping #genBtn{display:none}
+body.shopping header .search,body.shopping header .chips,body.shopping #toggleAll,body.shopping #clearBtn,body.shopping #listsBtn,body.shopping #dishBtn,body.shopping #histBtn,body.shopping #genBtn{display:none}
 .shoponly{display:none}body.shopping .shoponly{display:inline-block}
 .bar .wrap{flex-wrap:wrap}
 .bar .ghost,.bar .primary{padding:11px 13px}
@@ -143,6 +143,20 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .danger{background:#c2410c!important}
 .credit{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 16px 18px}
 .credit a{color:var(--brand);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.lb{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.duebar{display:block;width:100%;margin-bottom:12px;padding:11px 14px;border-radius:14px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand);font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.bdg{background:#c2410c;color:#fff;border-radius:999px;padding:0 6px;font-size:.72rem;margin-inline-start:2px}
+.updbar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:.88rem;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.updbar button{border:none;border-radius:999px;background:var(--brand);color:#fff;font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
+.dppl{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-weight:700}.dppl button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.1rem;cursor:pointer}.dppl b{min-width:26px;text-align:center;font-size:1.1rem}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.dcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.dcard span{font-size:1.8rem}.dcard small{color:var(--muted);font-size:.72rem}
+.ding{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.ding input{width:20px;height:20px;accent-color:var(--brand);flex:0 0 auto}.ding .t{flex:1}.ding .t small{color:var(--muted);font-size:.72rem}.ding b{font-size:.85rem;color:var(--brand);white-space:nowrap}.ding .ic{font-size:1.3rem}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px;font:inherit;cursor:pointer}.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.hrow .t{flex:1;display:flex;flex-direction:column}.hrow .t small{color:var(--muted);font-size:.75rem}.hrow .ic{font-size:1.3rem}
+.hday{padding:9px 0;border-bottom:1px solid var(--line);font-size:.9rem}.hday small{color:var(--muted)}.hday div{color:var(--muted);margin-top:3px;font-size:.85rem}
 .ver{display:block;margin:6px auto 0;font:inherit;font-size:.75rem;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px;cursor:pointer}
 .clog{margin:0;padding:0;list-style:none}.clog li{border-bottom:1px solid var(--line);padding:10px 0}.clog b{color:var(--brand)}.clog span{color:var(--muted);font-size:.8rem;margin-inline-start:6px}.clog ul{margin:4px 0 0;padding-inline-start:18px;font-size:.88rem}
 .attr{font-size:.75rem;color:var(--muted);margin:6px 0 0}
@@ -161,6 +175,8 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
         <button class="pill off" id="syncPill" type="button">⚪ قائمة على هذا الجهاز فقط</button>
       </div>
       <div class="hbtns">
+        <button class="iconbtn" id="dishBtn" title="اختيار طبخة">🍲 طبخات</button>
+        <button class="iconbtn" id="histBtn" title="سجل المشتريات والتذكير">🔁 السجل</button>
         <button class="iconbtn" id="syncBtn" title="مشاركة القائمة">🔗 مشاركة</button>
         <button class="iconbtn" id="listsBtn" title="القوائم المحفوظة">📂 القوائم</button>
         <button class="iconbtn" id="toggleAll" title="طي/فتح الأقسام">طي الكل</button>
@@ -247,7 +263,26 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
   <div class="sheet csheet">
     <h2 id="confirmMsg"></h2>
     <p class="sub" id="confirmSub"></p>
-    <div class="acts"><button class="ghost" id="confirmNo">إلغاء</button><button class="primary danger" id="confirmYes">نعم</button></div>
+    <div class="acts"><button class="ghost" id="confirmNo">إلغاء</button><button class="primary danger" id="confirmYes">نعم</button><button class="ghost" id="confirmAlt" style="display:none;grid-column:1/-1"></button></div>
+  </div>
+</div>
+<div class="modal" id="dishModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🍲 اختر طبخة</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <div class="dppl">عدد الأشخاص: <button type="button" data-p="-1">−</button><b id="dPpl">4</b><button type="button" data-p="1">+</button></div>
+    <div id="dishBody"></div>
+  </div>
+</div>
+<div class="modal" id="histModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🔁 السجل والتذكير</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <div id="histBody"></div>
   </div>
 </div>
 <div class="modal" id="logModal">
@@ -361,7 +396,7 @@ function kgOf(u){if(u==="ربع كيلو")return .25;if(u==="نص كيلو")retu
 function kgLabel(x){for(const w of WEIGHTS)if(Math.abs(kgOf(w)-x)<1e-9)return w;return (Math.round(x*100)/100)+" كيلو"}
 
 const KEY="aptShopList_v1";
-let state={sel:{},custom:{},closed:{},pref:{},lists:{},shop:false};
+let state={sel:{},custom:{},closed:{},pref:{},lists:{},hist:{},shop:false};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sel)state=Object.assign(state,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};schedulePush()};
 const openNotes=new Set();
@@ -397,7 +432,7 @@ function itemHTML(c,n,nq){
   let label=esc(n);
   if(nq){const i=norm(n).indexOf(nq);if(i>=0)label=esc(n.slice(0,i))+'<span class="hl">'+esc(n.slice(i,i+nq.length))+'</span>'+esc(n.slice(i+nq.length))}
   return `<div class="it${v?" sel":""}${isC?" custom":""}" data-k="${esc(k)}">
-    <label><input type="checkbox"${v?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}</span></label>
+    <label><input type="checkbox"${v?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}${lastBuy(k)}</span></label>
     <button class="srch" type="button" aria-label="ابحث في المتاجر" title="ابحث في المتاجر">🔍</button>
     ${qtyHTML(c,n,v)}${exHTML(c,n,v)}</div>`;
 }
@@ -422,7 +457,7 @@ function render(){
     if(filterCat!=="sel")html+=`<form class="add" data-add="${c.id}"><input placeholder="أضف صنف غير موجود في ${c.name}…"><button>إضافة</button></form>`;
     html+=`</div></section>`;
   });
-  main.innerHTML=shown?html:`<div class="empty">${filterCat==="sel"?"لم تختر أي صنف بعد.":"لا توجد نتائج — يمكنك إضافة الصنف يدوياً من داخل القسم المناسب."}</div>`;
+  main.innerHTML=shown?dueBanner()+html:`<div class="empty">${filterCat==="sel"?"لم تختر أي صنف بعد.":"لا توجد نتائج — يمكنك إضافة الصنف يدوياً من داخل القسم المناسب."}</div>`;
   renderChips();updateBar();
 }
 function refreshRow(it){
@@ -444,7 +479,7 @@ function updateBar(){
   $("#total").textContent=keys.length;
   const cu=new Set(keys.map(k=>k.split("|")[0])).size;
   $("#catsUsed").textContent=cu?`في ${cu} قسم`:"";
-  $("#genBtn").disabled=!keys.length;$("#shopBtn").disabled=!keys.length&&!state.shop;
+  $("#genBtn").disabled=!keys.length;$("#shopBtn").disabled=!keys.length&&!state.shop;updDueBadge();
 }
 
 /* ---------- selected items helpers ---------- */
@@ -463,7 +498,7 @@ function byStore(){ // [{pid, ems, items:[{c,n}]}] merged by chosen store, in tr
 }
 function fmtQ(q){return Number.isInteger(q)?q:(Math.round(q*100)/100).toString()}
 function qtyStr(c,n,v){const m=modeOf(c.id,n);return m==="w"?v.u:m==="g"?`${fmtQ(v.q)} حبة (${v.g||1000} جرام)`:`${fmtQ(v.q)} ${v.u}`}
-function extraStr(c,n,v){let s="";const pr=prepOf(c.id,n);if(pr&&v.p&&v.p!==pr[0])s+=` — ${v.p}`;if(v.nt)s+=` (ملاحظة: ${v.nt})`;return s}
+function extraStr(c,n,v){let s="";const pr=prepOf(c.id,n);if(pr&&v.p&&v.p!==pr[0])s+=` — ${v.p}`;if(v.nt)s+=` (ملاحظة: ${v.nt})`;if(v.dish)s+=` [${v.dish}]`;return s}
 
 /* ---------- shopping mode ---------- */
 function renderShop(){
@@ -488,7 +523,7 @@ $("#doneReset").addEventListener("click",()=>{for(const k in state.sel)delete st
 /* ---------- events (list mode) ---------- */
 main.addEventListener("click",e=>{
   const sh=e.target.closest(".shi");
-  if(sh){const v=state.sel[sh.dataset.k];if(v){v.done=!v.done;save();render()}return}
+  if(sh){const k=sh.dataset.k,v=state.sel[k];if(v){v.done=!v.done;if(v.done){v.bt=Date.now();logBuy(k,v.bt)}else if(v.bt){unlogBuy(k,v.bt);delete v.bt}save();render()}return}
   const t=e.target.closest("[data-toggle]");
   if(t){const id=t.dataset.toggle;state.closed[id]=!state.closed[id];save();t.parentElement.classList.toggle("closed");return}
   const nb=e.target.closest(".ntb");
@@ -529,8 +564,8 @@ function armed(btn,label,fn){if(btn.dataset.arm){delete btn.dataset.arm;btn.text
   btn.dataset.arm=1;btn.textContent="تأكيد؟";btn.classList.add("warn");setTimeout(()=>{if(btn.isConnected&&btn.dataset.arm){delete btn.dataset.arm;btn.textContent=label;btn.classList.remove("warn")}},3000)}
 $("#clearBtn").addEventListener("click",async()=>{
   if(!selCount()){toast("لا توجد اختيارات");return}
-  if(await askConfirm(`متأكد تبي تمسح كل الأصناف المختارة (${selCount()} صنف)؟`,"نعم، امسح الكل",sync.code?"المسح بيطبق على القائمة المشتركة عند الكل.":""))
-    {state.sel={};save();render();toast("تم مسح الاختيارات")}
+  const r=await askConfirm(`تمسح كل الأصناف المختارة (${selCount()} صنف)؟`,"اشتريتها ✔ سجّل وامسح",(sync.code?"المسح بيطبق على القائمة المشتركة عند الكل. ":"")+"«اشتريتها» تحفظها في سجل المشتريات عشان التذكير.","امسح بدون تسجيل");
+  if(r){if(r===true){const ts=Date.now();for(const k in state.sel)if(!state.sel[k].done)logBuy(k,ts)}state.sel={};save();render();toast(r===true?"تم التسجيل والمسح ✔":"تم مسح الاختيارات")}
 });
 
 /* ---------- message ---------- */
@@ -641,14 +676,16 @@ function openStores(k){
 }
 main.addEventListener("click",e=>{const b=e.target.closest(".srch");if(!b)return;e.preventDefault();e.stopPropagation();openStores(b.closest(".it").dataset.k)},true);
 /* ---------- confirm dialog ---------- */
-function askConfirm(msg,ok,sub){return new Promise(res=>{
+function askConfirm(msg,ok,sub,alt){return new Promise(res=>{
   $("#confirmMsg").textContent=msg;$("#confirmSub").textContent=sub||"";$("#confirmYes").textContent=ok||"نعم";
+  const ab=$("#confirmAlt");ab.style.display=alt?"block":"none";ab.textContent=alt||"";
   const m=$("#confirmModal");m.classList.add("open");
-  const done=v=>{m.classList.remove("open");$("#confirmYes").onclick=$("#confirmNo").onclick=m.onclick=null;res(v)};
-  $("#confirmYes").onclick=()=>done(true);$("#confirmNo").onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};
+  const done=v=>{m.classList.remove("open");$("#confirmYes").onclick=$("#confirmNo").onclick=ab.onclick=m.onclick=null;res(v)};
+  $("#confirmYes").onclick=()=>done(true);$("#confirmNo").onclick=()=>done(false);ab.onclick=()=>done("alt");m.onclick=e=>{if(e.target===m)done(false)};
 })}
 /* ---------- version & changelog ---------- */
 const CHANGELOG=[
+ ["1.10","30/11/2026",["🍲 اختيار طبخة وتنضاف مكوناتها حسب عدد الأشخاص (20 طبخة)","🔁 سجل المشتريات وتذكير بالأصناف اللي غالباً خلصت","🧾 آخر تاريخ شراء تحت كل صنف","⚡ التحديث التلقائي لآخر نسخة"]],
  ["1.09","30/11/2026",["أنواع الأرز البسمتي حسب الماركة (الشعلان، العائلة، الجوهرة وغيرها)","ملاحم جديدة: الفردان والطيب الطازج","مخابز جديدة: أبو السعود الحديث، أفران الحطب، بلو سكاي (منتجات بابا خباز)","السنان للعطور والعسل في العطارة"]],
  ["1.08","29/11/2026",["رقم النسخة وسجل التحديثات"]],
  ["1.07","29/11/2026",["زر 🔍 للبحث عن الصنف في المتاجر","سؤال تأكيد قبل أي حذف","الاسم الجديد Cart Mate وأيقونة السلة","تذييل Created by مع رابط LinkedIn"]],
@@ -667,6 +704,113 @@ $("#verBtn").addEventListener("click",()=>{
   $("#logModal").classList.add("open");
 });
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
+/* ---------- dishes (recipes) ---------- */
+// [cat, item, qty per 4 persons, unit, flags]  flags: p=usually at home (unchecked), f=fixed (no scaling)
+const DISHES=[
+ {id:"kabsa_chicken",em:"🍗",n:"كبسة دجاج",i:[["poultry","دجاج كامل طازج",1,"حبة"],["rice","أرز بسمتي",1,"كيلو"],["veg","بصل أحمر",0.5,"كيلو"],["veg","طماطم",0.5,"كيلو"],["veg","ثوم",1,"حبة","f"],["veg","جزر",2,"حبة"],["veg","فلفل حار أخضر",3,"حبة","f"],["canned","معجون طماطم",1,"علبة","f"],["spices","بهارات كبسة",1,"علبة","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"],["spices","هيل (حبهان)",1,"باكت","pf"],["spices","قرفة عيدان",1,"باكت","pf"],["spices","مرقة دجاج (ماجي)",1,"علبة","pf"],["oil","زيت دوار الشمس",1,"علبة","pf"]]},
+ {id:"kabsa_meat",em:"🍖",n:"كبسة لحم",i:[["meat","لحم غنم بالعظم",1.5],["rice","أرز بسمتي",1,"كيلو"],["veg","بصل أحمر",0.5,"كيلو"],["veg","طماطم",0.5,"كيلو"],["veg","ثوم",1,"حبة","f"],["veg","جزر",2,"حبة"],["canned","معجون طماطم",1,"علبة","f"],["spices","بهارات لحم",1,"علبة","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"],["spices","هيل (حبهان)",1,"باكت","pf"],["spices","ورق غار (لوري)",1,"باكت","pf"],["spices","مرقة لحم",1,"علبة","pf"],["oil","سمن بلدي (حيواني)",1,"علبة","pf"]]},
+ {id:"mandi",em:"🔥",n:"مندي دجاج",i:[["poultry","دجاج كامل طازج",1,"حبة"],["rice","أرز بسمتي",1,"كيلو"],["veg","بصل أحمر",0.5,"كيلو"],["spices","بهارات كبسة",1,"علبة","pf"],["spices","هيل (حبهان)",1,"باكت","pf"],["spices","قرنفل",1,"باكت","pf"],["spices","ورق غار (لوري)",1,"باكت","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"],["oil","سمن بلدي (حيواني)",1,"علبة","pf"]]},
+ {id:"majboos_fish",em:"🐟",n:"مجبوس سمك",i:[["fish","هامور",1.5],["rice","أرز بسمتي",1,"كيلو"],["veg","بصل أحمر",0.5,"كيلو"],["veg","طماطم",0.5,"كيلو"],["veg","ثوم",1,"حبة","f"],["herbs","كزبرة خضراء",1,"ربطة","f"],["fruits","ليمون أصفر",3,"حبة"],["spices","بهارات سمك",1,"علبة","pf"],["spices","كركم",1,"علبة","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"],["oil","زيت دوار الشمس",1,"علبة","pf"]]},
+ {id:"saloona_fish",em:"🍲",n:"صالونة سمك",i:[["fish","صافي",1],["veg","طماطم",0.5,"كيلو"],["veg","بصل أحمر",0.25,"كيلو"],["veg","ثوم",1,"حبة","f"],["veg","فلفل حار أخضر",3,"حبة","f"],["herbs","كزبرة خضراء",1,"ربطة","f"],["canned","معجون طماطم",1,"علبة","f"],["spices","بهارات سمك",1,"علبة","pf"],["spices","كركم",1,"علبة","pf"],["rice","أرز بسمتي",1,"كيلو","p"]]},
+ {id:"saloona_chicken",em:"🥘",n:"صالونة دجاج",i:[["poultry","دجاج مقطع",1,"كيلو"],["veg","بطاطس",0.5,"كيلو"],["veg","كوسة",0.5,"كيلو"],["veg","جزر",0.5,"كيلو"],["veg","طماطم",0.5,"كيلو"],["veg","بصل أحمر",0.25,"كيلو"],["veg","ثوم",1,"حبة","f"],["canned","معجون طماطم",1,"علبة","f"],["spices","بهارات دجاج",1,"علبة","pf"],["spices","كركم",1,"علبة","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"],["rice","أرز بسمتي",1,"كيلو","p"]]},
+ {id:"marag_meat",em:"🥣",n:"مرقة لحم (صالونة)",i:[["meat","لحم غنم بالعظم",1],["veg","بطاطس",0.5,"كيلو"],["veg","كوسة",0.5,"كيلو"],["veg","جزر",0.5,"كيلو"],["veg","طماطم",0.5,"كيلو"],["veg","بصل أحمر",0.25,"كيلو"],["canned","معجون طماطم",1,"علبة","f"],["spices","بهارات لحم",1,"علبة","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"],["rice","أرز بسمتي",1,"كيلو","p"]]},
+ {id:"biryani",em:"🍛",n:"برياني دجاج",i:[["poultry","دجاج مقطع",1,"كيلو"],["rice","أرز بسمتي",1,"كيلو"],["dairy","روب (زبادي)",1,"علبة"],["veg","بصل أحمر",0.5,"كيلو"],["veg","طماطم",0.25,"كيلو"],["veg","زنجبيل",1,"حبة","f"],["veg","ثوم",1,"حبة","f"],["herbs","نعناع",1,"ربطة","f"],["herbs","كزبرة خضراء",1,"ربطة","f"],["spices","بهارات مشكلة",1,"علبة","pf"],["spices","زعفران",1,"علبة","pf"],["oil","سمن بلدي (حيواني)",1,"علبة","pf"]]},
+ {id:"harees",em:"🌾",n:"هريس",i:[["meat","لحم غنم بدون عظم",1],["rice","قمح هريس",0.5,"كيلو"],["ramadan","بهارات هريس",1,"باكت","pf"],["spices","هيل (حبهان)",1,"باكت","pf"],["spices","قرفة عيدان",1,"باكت","pf"],["oil","سمن بلدي (حيواني)",1,"علبة","pf"]]},
+ {id:"jareesh",em:"🥄",n:"جريش",i:[["rice","جريش",0.5,"كيلو"],["meat","لحم غنم بالعظم",0.5],["dairy","لبن",1,"لتر"],["veg","بصل أحمر",0.25,"كيلو"],["veg","طماطم",0.25,"كيلو"],["spices","كمون",1,"علبة","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"],["oil","سمن بلدي (حيواني)",1,"علبة","pf"]]},
+ {id:"thareed",em:"🫓",n:"ثريد",i:[["ramadan","خبز رقاق (للثريد)",1,"كيس"],["meat","لحم غنم بالعظم",1],["veg","كوسة",0.5,"كيلو"],["veg","بطاطس",0.5,"كيلو"],["veg","جزر",0.5,"كيلو"],["veg","طماطم",0.5,"كيلو"],["veg","بصل أحمر",0.25,"كيلو"],["canned","معجون طماطم",1,"علبة","f"],["spices","بهارات لحم",1,"علبة","pf"],["spices","لومي (ليمون أسود)",1,"باكت","pf"]]},
+ {id:"sambosa_meat",em:"🥟",n:"سمبوسة لحم",i:[["ramadan","عجينة سمبوسة (رقائق)",1,"باكت"],["meat","لحم غنم مفروم",0.5],["veg","بصل أحمر",0.5,"كيلو"],["herbs","بقدونس",1,"ربطة","f"],["herbs","كزبرة خضراء",1,"ربطة","f"],["oil","زيت نباتي للقلي",1,"علبة","pf"],["spices","بهارات مشكلة",1,"علبة","pf"]]},
+ {id:"sambosa_cheese",em:"🧀",n:"سمبوسة جبن",i:[["ramadan","عجينة سمبوسة (رقائق)",1,"باكت"],["dairy","جبنة موزاريلا",1,"كيس"],["ramadan","جبنة كريمية (للسمبوسة)",1,"علبة"],["herbs","بقدونس",1,"ربطة","f"],["oil","زيت نباتي للقلي",1,"علبة","pf"]]},
+ {id:"luqaimat",em:"🍩",n:"لقيمات",i:[["pasta","طحين أبيض",1,"كيلو"],["pasta","خميرة فورية",1,"باكت","f"],["ramadan","شيرة (قطر)",1,"علبة"],["ramadan","دبس تمر",1,"علبة","p"],["oil","زيت نباتي للقلي",1,"علبة","pf"],["spices","هيل (حبهان)",1,"باكت","pf"],["spices","زعفران",1,"علبة","pf"]]},
+ {id:"lentil_soup",em:"🍜",n:"شوربة عدس",i:[["rice","عدس أحمر",0.5,"كيلو"],["veg","بصل أحمر",0.25,"كيلو"],["veg","جزر",2,"حبة"],["veg","ثوم",1,"حبة","f"],["fruits","ليمون أصفر",2,"حبة"],["spices","كمون",1,"علبة","pf"],["spices","مرقة دجاج (ماجي)",1,"علبة","pf"]]},
+ {id:"oat_soup",em:"🥣",n:"شوربة شوفان",i:[["ramadan","شوفان للشوربة",1,"علبة"],["poultry","صدور دجاج",0.5,"كيلو"],["veg","طماطم",0.25,"كيلو"],["veg","بصل أحمر",0.25,"كيلو"],["spices","مرقة دجاج (ماجي)",1,"علبة","pf"],["spices","هيل (حبهان)",1,"باكت","pf"]]},
+ {id:"fattoush",em:"🥗",n:"فتوش",i:[["veg","طماطم",0.5,"كيلو"],["veg","خيار",0.5,"كيلو"],["herbs","خس",1,"ربطة"],["herbs","بقدونس",1,"ربطة","f"],["herbs","نعناع",1,"ربطة","f"],["herbs","بصل أخضر (ربطة)",1,"ربطة","f"],["veg","فجل",1,"ربطة","f"],["bakery","خبز عربي (بر)",1,"كيس","f"],["fruits","ليمون أصفر",2,"حبة"],["spices","سماق",1,"علبة","pf"],["canned","دبس رمان",1,"علبة","pf"],["oil","زيت زيتون بكر ممتاز",1,"علبة","pf"]]},
+ {id:"bechamel",em:"🍝",n:"مكرونة بالبشاميل",i:[["pasta","معكرونة بيني",1,"باكت"],["meat","لحم بقري مفروم",0.5],["dairy","حليب طازج كامل الدسم",1,"لتر"],["dairy","جبنة موزاريلا",1,"كيس"],["veg","بصل أحمر",0.25,"كيلو"],["canned","صلصة طماطم",1,"علبة"],["dairy","زبدة بقر",1,"علبة","pf"],["pasta","طحين أبيض",1,"كيلو","pf"]]},
+ {id:"foul",em:"🫘",n:"فول للفطور",i:[["canned","فول مدمس معلب",2,"علبة"],["veg","طماطم",0.25,"كيلو"],["herbs","بقدونس",1,"ربطة","f"],["fruits","ليمون أصفر",2,"حبة"],["bakery","تميس",4,"حبة"],["spices","كمون",1,"علبة","pf"],["oil","زيت زيتون بكر ممتاز",1,"علبة","pf"]]},
+ {id:"shakshuka",em:"🍳",n:"شكشوكة",i:[["dairy","بيض أبيض",8,"حبة"],["veg","طماطم",0.5,"كيلو"],["veg","بصل أحمر",0.25,"كيلو"],["veg","فلفل أخضر حلو",2,"حبة"],["bakery","خبز عربي (بر)",1,"كيس","f"],["spices","كمون",1,"علبة","pf"]]}
+];
+let dishPeople=4,dishOpen=null;
+function dQty(ing,ppl){const [cid,n,q,u,fl=""]=ing,m=modeOf(cid,n),f=fl.includes("f")?1:ppl/4;
+  if(m==="w"){const kg=Math.max(.25,Math.round(q*f*4)/4);return {m,u:kgLabel(kg),q:1,txt:kgLabel(kg)}}
+  if(m==="g"){const c=Math.max(1,Math.ceil(q*f-0.01));return {m,q:c,g:1100,txt:c+" حبة"}}
+  let v=q*f;v=(u==="كيلو"||u==="لتر")?Math.max(.5,Math.round(v*2)/2):Math.max(1,Math.ceil(v-0.01));return {m,q:v,u,txt:fmtQ(v)+" "+u}}
+function renderDishes(){
+  $("#dPpl").textContent=dishPeople;
+  if(!dishOpen){$("#dishBody").innerHTML=`<div class="dgrid">${DISHES.map(d=>`<button class="dcard" data-d="${d.id}"><span>${d.em}</span><b>${d.n}</b><small>${d.i.length} مكون</small></button>`).join("")}</div>`;return}
+  const d=DISHES.find(x=>x.id===dishOpen);
+  $("#dishBody").innerHTML=`<button class="ghost sm" id="dBack">→ كل الطبخات</button><h3 style="margin:10px 0 4px">${d.em} ${d.n} — ${dishPeople} أشخاص</h3><p class="sub" style="margin:0 0 8px">شيل الصح عن اللي موجود عندك في البيت.</p>
+  <div class="dings">${d.i.map((g,ix)=>{const r=dQty(g,dishPeople),pf=(g[4]||"").includes("p");return `<label class="ding"><input type="checkbox" data-ix="${ix}"${pf?"":" checked"}><span class="ic">${iconFor(g[1],CBY[g[0]])}</span><span class="t">${esc(g[1])}${pf?' <small>(غالباً موجود)</small>':""}</span><b>${esc(r.txt)}</b></label>`}).join("")}</div>
+  <button class="primary" id="dAdd" style="width:100%;margin-top:12px">➕ أضف للقائمة</button>`;
+}
+function addDish(){
+  const d=DISHES.find(x=>x.id===dishOpen);let n=0;
+  document.querySelectorAll("#dishBody .ding input:checked").forEach(cb=>{
+    const g=d.i[+cb.dataset.ix],[cid,name]=g,k=itemKey(cid,name),r=dQty(g,dishPeople),v=state.sel[k];
+    if(!v){state.sel[k]=r.m==="w"?{q:1,u:r.u,t:Date.now()}:r.m==="g"?{q:r.q,u:"حبة",g:r.g,t:Date.now()}:{q:r.q,u:r.u,t:Date.now()}}
+    else if(r.m==="w")v.u=kgLabel(kgOf(v.u)+kgOf(r.u));
+    else if(r.m==="g"||v.u===r.u)v.q=Math.round((v.q+r.q)*100)/100;
+    const s=state.sel[k];s.dish=s.dish?(s.dish.includes(d.n)?s.dish:s.dish+"، "+d.n):d.n;n++;
+  });
+  save();render();$("#dishModal").classList.remove("open");toast(`أضفت ${n} صنف لـ «${d.n}» (${dishPeople} أشخاص)`);dishOpen=null;
+}
+$("#dishBtn").addEventListener("click",()=>{dishOpen=null;renderDishes();$("#dishModal").classList.add("open")});
+$("#dishModal").addEventListener("click",e=>{
+  const c=e.target.closest(".dcard");if(c){dishOpen=c.dataset.d;renderDishes();return}
+  if(e.target.id==="dBack"){dishOpen=null;renderDishes();return}
+  if(e.target.id==="dAdd"){addDish();return}
+  const p=e.target.closest("[data-p]");if(p){dishPeople=Math.min(30,Math.max(1,dishPeople+(+p.dataset.p)));renderDishes()}
+});
+/* ---------- purchase history & reminders ---------- */
+const DAY=864e5;
+function fmtAgo(ts){const d=Math.floor((Date.now()-ts)/DAY);return d<=0?"اليوم":d===1?"أمس":d===2?"قبل يومين":d<=10?`قبل ${d} أيام`:`قبل ${d} يوم`}
+function logBuy(k,ts){(state.hist[k]=state.hist[k]||[]).push(ts);state.hist[k]=state.hist[k].slice(-12)}
+function unlogBuy(k,ts){const h=state.hist[k];if(!h)return;const i=h.lastIndexOf(ts);if(i>=0)h.splice(i,1);if(!h.length)delete state.hist[k]}
+function dueItems(){const now=Date.now(),out=[];
+  for(const k in state.hist){if(state.sel[k])continue;const h=state.hist[k].slice().sort((a,b)=>a-b);if(h.length<2)continue;
+    const gaps=h.slice(1).map((t,i)=>t-h[i]).filter(g=>g>DAY/2);if(!gaps.length)continue;
+    const avg=gaps.reduce((a,b)=>a+b,0)/gaps.length,last=h[h.length-1];
+    if(now-last>=avg*0.9){const [cid,...r]=k.split("|");if(CBY[cid])out.push({k,c:CBY[cid],n:r.join("|"),last,avg})}}
+  return out.sort((a,b)=>(now-b.last)/b.avg-(now-a.last)/a.avg);}
+function updDueBadge(){const n=dueItems().length,b=$("#histBtn");if(b)b.innerHTML="🔁 السجل"+(n?` <b class="bdg">${n}</b>`:"");return n}
+let histTab="due";
+function renderHist(){
+  const tabs=`<div class="tabs"><button class="${histTab==="due"?"on":""}" data-tab="due">🔁 يمكن خلصت</button><button class="${histTab==="log"?"on":""}" data-tab="log">🧾 سجل المشتريات</button></div>`;
+  let h="";
+  if(histTab==="due"){const d=dueItems();
+    h=d.length?`<p class="sub">أصناف تشترونها بانتظام، ومر عليها وقت أطول من العادة:</p>${d.map(x=>`<div class="hrow"><span class="ic">${iconFor(x.n,x.c)}</span><span class="t">${esc(x.n)}<small>آخر شراء ${fmtAgo(x.last)} · عادةً ${everyTxt(Math.max(1,Math.round(x.avg/DAY)))}</small></span><button class="ghost sm" data-addk="${esc(x.k)}">➕</button></div>`).join("")}<button class="primary" id="hAddAll" style="width:100%;margin-top:10px">➕ أضف الكل للقائمة</button>`
+      :`<div class="empty" style="padding:20px">ما فيه تذكيرات الحين.<br><small>التطبيق يتعلّم من مشترياتكم: كل ما تأشّرون على صنف في وضع التسوق، أو تمسحون القائمة باختيار «اشتريتها»، ينحفظ في السجل. بعد ما يتكرر شراء الصنف مرتين، يبدأ يذكّركم فيه.</small></div>`}
+  else{const ev=[];for(const k in state.hist)for(const t of state.hist[k])ev.push({k,t});ev.sort((a,b)=>b.t-a.t);
+    const days={};ev.slice(0,400).forEach(e=>{const d=new Date(e.t).toLocaleDateString("ar-SA-u-ca-gregory",{weekday:"long",day:"numeric",month:"long"});(days[d]=days[d]||[]).push(e.k)});
+    h=ev.length?Object.entries(days).map(([d,ks])=>`<div class="hday"><b>${d}</b> <small>(${ks.length} صنف)</small><div>${ks.map(k=>esc(k.split("|").slice(1).join("|"))).join("، ")}</div></div>`).join(""):`<div class="empty" style="padding:20px">السجل فاضي لين الحين.</div>`}
+  $("#histBody").innerHTML=tabs+h;
+}
+$("#histBtn").addEventListener("click",()=>{histTab=dueItems().length?"due":"log";renderHist();$("#histModal").classList.add("open")});
+$("#histModal").addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab]");if(t){histTab=t.dataset.tab;renderHist();return}
+  const a=e.target.closest("[data-addk]");
+  const add=k=>{const [cid,...r]=k.split("|"),n=r.join("|"),c=CBY[cid];if(!c||state.sel[k])return;const m=modeOf(cid,n);state.sel[k]=m==="w"?{q:1,u:"كيلو",t:Date.now()}:m==="g"?{q:1,u:"حبة",g:1100,t:Date.now()}:{q:1,u:c.unit,t:Date.now()}};
+  if(a){add(a.dataset.addk);save();render();renderHist();toast("انضاف للقائمة");return}
+  if(e.target.id==="hAddAll"){const d=dueItems();d.forEach(x=>add(x.k));save();render();renderHist();toast(`أضفت ${d.length} صنف`)}
+});
+function everyTxt(n){return n===1?"كل يوم":n===2?"كل يومين":n<=10?`كل ${n} أيام`:`كل ${n} يوم`}
+function lastBuy(k){const h=state.hist[k];return h&&h.length?`<small class="lb">🧾 آخر شراء ${fmtAgo(Math.max(...h))}</small>`:""}
+function dueBanner(){if(filterCat!=="all"||query.trim())return "";const n=dueItems().length;return n?`<button class="duebar" id="dueBar" type="button">🔁 فيه ${n} ${n>2&&n<11?"أصناف":"صنف"} غالباً خلصت عندكم — اعرضها</button>`:""}
+main.addEventListener("click",e=>{if(e.target.closest("#dueBar")){histTab="due";renderHist();$("#histModal").classList.add("open")}});
+/* ---------- auto update ---------- */
+function cmpVer(a,b){const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0}
+let updLast=0,updShown=false;
+function goUpdate(v){try{sessionStorage.setItem("cm_upd",v)}catch(e){}const u=new URL(location.href);u.searchParams.set("v",v);location.replace(u.toString())}
+async function checkUpdate(onLoad){
+  if(Date.now()-updLast<60000)return;updLast=Date.now();
+  try{const r=await fetch(location.pathname+"?cv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const t=await r.text();
+    const m=t.match(/const CHANGELOG=\[\s*\["([\d.]+)"/);if(!m||cmpVer(m[1],APP_VER)<=0)return;
+    let tried=null;try{tried=sessionStorage.getItem("cm_upd")}catch(e){}
+    const busy=document.querySelector(".modal.open")||(document.activeElement&&document.activeElement.tagName==="INPUT");
+    if(onLoad&&tried!==m[1]&&!busy){goUpdate(m[1]);return}
+    if(updShown)return;updShown=true;
+    const b=document.createElement("div");b.className="updbar";b.innerHTML=`🆕 نسخة جديدة Ver ${esc(m[1])} <button>تحديث الآن</button>`;b.querySelector("button").onclick=()=>goUpdate(m[1]);document.body.appendChild(b);
+  }catch(e){}
+}
+if(location.protocol.startsWith("http")){setTimeout(()=>checkUpdate(true),1200);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdate(false)});window.addEventListener("online",()=>checkUpdate(false))}
 if(state.shop)$("#shopBtn").textContent="↩ القائمة";
 render();
 /* ---------- shared list sync (Firebase Firestore) ---------- */
@@ -680,10 +824,10 @@ const saveSync=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catc
 let FB=null,db=null,unsub=null,pushT=null,netState="off",pendingRender=false;
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const J=o=>JSON.stringify(o===undefined?null:o);
-function shared(){return {sel:state.sel,custom:state.custom,pref:state.pref,lists:state.lists}}
+function shared(){return {sel:state.sel,custom:state.custom,pref:state.pref,lists:state.lists,hist:state.hist}}
 function diffMap(cur,base){const ch={};cur=cur||{};base=base||{};for(const k in cur)if(J(cur[k])!==J(base[k]))ch[k]=cur[k];for(const k in base)if(!(k in cur))ch[k]=null;return ch}
 function pendingLocal(){if(!sync.base)return null;const b=sync.base,s=shared();
-  const p={sel:diffMap(s.sel,b.sel)};for(const f of ["custom","pref","lists"])if(J(s[f])!==J(b[f]||{}))p[f]=s[f];
+  const p={sel:diffMap(s.sel,b.sel)};for(const f of ["custom","pref","lists","hist"])if(J(s[f])!==J(b[f]||{}))p[f]=s[f];
   return (Object.keys(p.sel).length||p.custom||p.pref||p.lists)?p:null}
 function newCode(){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint32Array(24));for(const x of r)s+=a[x%a.length];return s}
 function shareLink(){return PUBLIC_URL+"?l="+sync.code}
@@ -702,21 +846,21 @@ async function push(){
   const p=pendingLocal();if(!p)return;
   const args=[];
   for(const k in p.sel)args.push(new FB.FieldPath("sel",k),p.sel[k]===null?FB.deleteField():p.sel[k]);
-  for(const f of ["custom","pref","lists"])if(p[f])args.push(f,p[f]);
+  for(const f of ["custom","pref","lists","hist"])if(p[f])args.push(f,p[f]);
   args.push("ts",FB.serverTimestamp());
   const snap=clone(shared());
   try{await FB.updateDoc(FB.doc(db,"lists",sync.code),...args);
     // base moves forward only for what we sent
     for(const k in p.sel){if(p.sel[k]===null)delete sync.base.sel[k];else sync.base.sel[k]=clone(p.sel[k])}
-    for(const f of ["custom","pref","lists"])if(p[f])sync.base[f]=clone(snap[f]);
+    for(const f of ["custom","pref","lists","hist"])if(p[f])sync.base[f]=clone(snap[f]);
     saveSync();setNet("on");
   }catch(e){console.warn("push",e);setNet(navigator.onLine?"err":"wait");setTimeout(schedulePush,5000)}
 }
 function applyRemote(d){
   const p=pendingLocal();
-  sync.base={sel:clone(d.sel),custom:clone(d.custom),pref:clone(d.pref),lists:clone(d.lists)};saveSync();
-  state.sel=clone(d.sel);state.custom=clone(d.custom);state.pref=clone(d.pref);state.lists=clone(d.lists);
-  if(p){for(const k in p.sel){if(p.sel[k]===null)delete state.sel[k];else state.sel[k]=p.sel[k]}for(const f of ["custom","pref","lists"])if(p[f])state[f]=p[f];schedulePush()}
+  sync.base={sel:clone(d.sel),custom:clone(d.custom),pref:clone(d.pref),lists:clone(d.lists),hist:clone(d.hist)};saveSync();
+  state.sel=clone(d.sel);state.custom=clone(d.custom);state.pref=clone(d.pref);state.lists=clone(d.lists);state.hist=clone(d.hist);
+  if(p){for(const k in p.sel){if(p.sel[k]===null)delete state.sel[k];else state.sel[k]=p.sel[k]}for(const f of ["custom","pref","lists","hist"])if(p[f])state[f]=p[f];schedulePush()}
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   refreshUI();
 }
@@ -741,7 +885,7 @@ async function connect(code,mode){ // mode: "create" | "join"
     if(!snap.exists()){setNet(sync.code===code?"err":"off");toast("الكود غير صحيح أو القائمة غير موجودة");return false}
     if(sync.code!==code){sync={code,base:null};} // fresh join: remote wins
     const d=snap.data();
-    if(!sync.base){sync.base={sel:{},custom:{},pref:{},lists:{}};state.sel={};state.custom={};state.pref={};state.lists={}}
+    if(!sync.base){sync.base={sel:{},custom:{},pref:{},lists:{},hist:{}};state.sel={};state.custom={};state.pref={};state.lists={};state.hist={}}
     applyRemote(d);
   }
   if(unsub)unsub();
