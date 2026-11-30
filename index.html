@@ -169,7 +169,7 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .hl{background:rgba(250,204,21,.35);border-radius:3px}
 .chipsw{position:relative}
-.cha{position:absolute;top:10px;bottom:2px;width:32px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:1.25rem;font-weight:700;line-height:1;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0}
+.cha{direction:ltr;unicode-bidi:isolate;position:absolute;top:10px;bottom:2px;width:32px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:1.25rem;font-weight:700;line-height:1;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0}
 .cha.l{left:-4px}.cha.r{right:-4px}.cha.hide{display:none}
 body.shopping .chipsw{display:none}
 .favb{flex:0 0 auto;width:30px;height:34px;border:0;background:none;font-size:1.2rem;cursor:pointer;color:#e0a800;padding:0;line-height:1}
@@ -904,6 +904,7 @@ $("#vAdd").addEventListener("click",()=>{let n=0;
   save();render();$("#voiceModal").classList.remove("open");toast(n?`🎤 انضاف ${n} صنف`:"ما انضاف شي")});
 /* ---------- version & changelog ---------- */
 const CHANGELOG=[
+ ["1.14","30/11/2026",["إصلاح اتجاه أسهم التمرير ‹ › في شريط الأقسام"]],
  ["1.13","30/11/2026",["⭐ المفضلة: نجمة جنب كل صنف، وقسم «المفضلة» تضيف منه كل أصنافك المعتادة بضغطة","📣 زر «رايح السوق»: رسالة واتساب جاهزة لأهلك عشان يضيفون اللي يحتاجونه","👤 مين أضاف ومين اشترى في القائمة المشتركة (حط اسمك من الإعدادات)","⚙️ الإعدادات: ترتيب الأقسام وإخفاؤها","🎤 الإضافة بالصوت: قول «كيلو طماطم وثلاث علب تونة» وتنضاف","🏙️ اختيار المدينة: محلات مقترحة للقطيف وسيهات والدمام والخبر","‹ › أزرار تمرير يمين ويسار في شريط الأقسام"]],
  ["1.12","30/11/2026",["إلغاء التحديد في قائمة «المختار» ما يحذف الصنف مباشرة: يطلع زر «حفظ الحذف» أو «تراجع»"]],
  ["1.11","30/11/2026",["إصلاح: اسم الصنف المختار يظهر كامل على الشاشات العريضة"]],
