@@ -168,6 +168,32 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:.88rem;opacity:0;transition:.25s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .hl{background:rgba(250,204,21,.35);border-radius:3px}
+.chipsw{position:relative}
+.cha{position:absolute;top:10px;bottom:2px;width:32px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:1.25rem;font-weight:700;line-height:1;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0}
+.cha.l{left:-4px}.cha.r{right:-4px}.cha.hide{display:none}
+body.shopping .chipsw{display:none}
+.favb{flex:0 0 auto;width:30px;height:34px;border:0;background:none;font-size:1.2rem;cursor:pointer;color:#e0a800;padding:0;line-height:1}
+.favb:not(.on){color:var(--muted);opacity:.55}
+.who{display:block;font-size:.72rem;color:var(--brand);font-weight:600}
+.mic{flex:0 0 auto;width:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:1.25rem;cursor:pointer}
+.mic.on{background:#e53935;border-color:#e53935;animation:micp 1s infinite}
+@keyframes micp{50%{opacity:.55}}
+.favh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.hidnote{text-align:center;color:var(--muted);font-size:.8rem;margin:14px 0}
+.lnk{background:none;border:0;color:var(--brand);text-decoration:underline;font:inherit;font-size:.8rem;cursor:pointer;padding:0 4px}
+.fld{display:block;margin:12px 0 4px;font-weight:700;font-size:.9rem}
+.inp{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.scat{display:flex;align-items:center;gap:6px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.scat span{flex:1}.scat.off span{opacity:.45;text-decoration:line-through}
+.scat button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;width:34px;height:32px;cursor:pointer;font-size:.95rem;padding:0}
+.scat button:disabled{opacity:.3}
+.gochips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.gochips .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+#goMsg,#vText{min-height:120px;height:auto}
+.vrow{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.vrow small{color:var(--muted);display:block}
+.vmiss{color:#c62828;font-size:.85rem;margin:8px 0}
+@media(max-width:520px){.hbtns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.hbtns::-webkit-scrollbar{display:none}}
 </style>
 </head>
 <body>
@@ -181,15 +207,17 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
       </div>
       <div class="hbtns">
         <button class="iconbtn" id="dishBtn" title="اختيار طبخة">🍲 طبخات</button>
+        <button class="iconbtn" id="goBtn" title="بلّغ أهلك إنك رايح السوق">📣 رايح السوق</button>
         <button class="iconbtn" id="histBtn" title="سجل المشتريات والتذكير">🔁 السجل</button>
         <button class="iconbtn" id="syncBtn" title="مشاركة القائمة">🔗 مشاركة</button>
         <button class="iconbtn" id="listsBtn" title="القوائم المحفوظة">📂 القوائم</button>
         <button class="iconbtn" id="toggleAll" title="طي/فتح الأقسام">طي الكل</button>
         <button class="iconbtn" id="clearBtn" title="مسح الاختيارات">مسح</button>
+        <button class="iconbtn" id="setBtn" title="الإعدادات">⚙️ الإعدادات</button>
       </div>
     </div>
-    <div class="search"><input id="q" type="search" placeholder="ابحث عن صنف… (مثلاً: طماطم، حليب، صابون)" autocomplete="off"></div>
-    <div class="chips" id="chips"></div>
+    <div class="search"><input id="q" type="search" placeholder="ابحث عن صنف… (مثلاً: طماطم، حليب، صابون)" autocomplete="off"><button class="mic" id="micBtn" type="button" title="أضف بالصوت" aria-label="أضف بالصوت">🎤</button></div>
+    <div class="chipsw"><button class="cha r" id="chR" type="button" aria-label="يمين">›</button><div class="chips" id="chips"></div><button class="cha l" id="chL" type="button" aria-label="يسار">‹</button></div>
   </div>
 </header>
 
@@ -291,6 +319,49 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
     <div id="histBody"></div>
   </div>
 </div>
+<div class="modal" id="goModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>📣 أنا رايح السوق</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <p class="sub">رسالة سريعة لأهلك عشان يضيفون اللي يحتاجونه في القائمة قبل لا تخلص. اختار وين رايح:</p>
+    <div class="gochips" id="goPlaces"></div>
+    <textarea id="goMsg"></textarea>
+    <div class="acts"><a class="wa" id="goWa" target="_blank" rel="noopener">إرسال واتساب</a><button class="ghost" id="goCopy" type="button">📋 نسخ</button></div>
+    <p class="sub" id="goHint"></p>
+  </div>
+</div>
+<div class="modal" id="setModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>⚙️ الإعدادات</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <label class="fld" for="setName">👤 اسمك</label>
+    <input class="inp" id="setName" maxlength="20" placeholder="مثلاً: علي">
+    <p class="sub">يظهر في القائمة المشتركة جنب الأصناف اللي تضيفها أو تشتريها.</p>
+    <label class="fld" for="setCity">🏙️ المدينة (للمحلات المقترحة)</label>
+    <select class="inp" id="setCity"></select>
+    <div class="fld">🗂️ ترتيب الأقسام وإخفاؤها</div>
+    <p class="sub">رتّب الأقسام بالأسهم، واضغط 👁 تخفي القسم من القائمة (يبقى يطلع في البحث والمختار والمفضلة). الترتيب خاص بهذا الجهاز.</p>
+    <div id="setCats"></div>
+    <button class="ghost" id="setReset" type="button" style="width:100%;margin-top:10px">↺ إرجاع الترتيب الافتراضي وإظهار الكل</button>
+  </div>
+</div>
+<div class="modal" id="voiceModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🎤 الإضافة بالصوت</h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <p class="sub">هذا اللي سمعته — تقدر تعدّل الكلام وتضغط «فهم من جديد». مثال: «كيلو طماطم وثلاث علب تونة وخبز».</p>
+    <textarea id="vText"></textarea>
+    <button class="ghost" id="vRe" type="button" style="width:100%;margin-top:6px">🔄 فهم من جديد</button>
+    <div id="vList"></div>
+    <div class="acts"><button class="primary" id="vAdd" type="button">➕ أضف المحدد</button><button class="ghost" id="vAgain" type="button">🎤 تكلم مرة ثانية</button></div>
+  </div>
+</div>
 <div class="modal" id="logModal">
   <div class="sheet">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -380,8 +451,21 @@ Object.assign(STORES,{
  G.spice.s.push("ChIJQ4Ycyqv_NT4RplP9gsqIRTo","ChIJO67W3J3_NT4R07ZMeXHLHqA");G.spice.t="العطارة والبهارات والعسل والحبوب";})();
 const CAT2G={meat:"meat",poultry:"poultry",fish:"fish",fruits:"produce",veg:"produce",herbs:"produce",bakery:"bakery",spices:"spice",rice:"spice",tea:"coffee",snacks:"nuts",disposable:"plastic",paper:"plastic",clean:"plastic",care:"pharmacy",baby:"pharmacy",drinks:"water",dairy:"market",canned:"market",oil:"market",pasta:"market",breakfast:"market",frozen:"market",ramadan:"ramadan"};
 const TRIP=["fish","meat","poultry","produce","bakery","spice","coffee","nuts","market","ramadan","water","plastic","pharmacy"];
-const GBY=Object.fromEntries(RGROUPS.map(g=>[g.id,g]));
-const mapUrl=pid=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(STORES[pid].n+" القطيف")+"&query_place_id="+pid;
+Object.assign(STORES,{"ChIJf0WPKI_9ST4Rjn9sB-dpYI0":{"n":"ملحمة البلوي","a":"حي بدر – شارع الملك سعود","r":4.0,"c":1644,"ct":"الدمام"},"ChIJuRr8aZz9ST4RWd9c4jAKKh0":{"n":"ملحمة الركن المميز","a":"الجلوية – طريق الأمير نايف","r":4.3,"c":793,"ct":"الدمام"},"ChIJ6_Gd31n8ST4RZdiW7y2wIR4":{"n":"ملحمة الريان","a":"الجلوية","r":4.2,"c":264,"ct":"الدمام"},"ChIJ4X2ZF0T7ST4RyrXZoRuRDFA":{"n":"لحوم الشام","a":"الإسكان – شارع علي بن أبي طالب","r":4.8,"c":54,"ct":"الدمام"},"ChIJP3EcRgj9ST4R7AksnelMO3g":{"n":"دواجن ماسة","a":"الفيصلية","r":4.6,"c":85,"ct":"الدمام"},"ChIJu1Nh75P9ST4Rta5__UsllsY":{"n":"النيل الطازج للدواجن","a":"حي السلام","r":5.0,"c":32,"ct":"الدمام"},"ChIJ135mbvP9ST4Rx-k2yvUfmrg":{"n":"تميّز الشامي للدواجن","a":"الجلوية","r":4.8,"c":29,"ct":"الدمام"},"ChIJO7nkG-X7ST4REkoz0_19OQ0":{"n":"دواجن الولاء","a":"حي محمد بن سعود","r":4.7,"c":31,"ct":"الدمام"},"ChIJFcbllzb8ST4R5WQEMT6XWpY":{"n":"سوق الدمام المركزي للأسماك","a":"حي العنود","r":4.1,"c":14439,"ct":"الدمام"},"ChIJvz06GjH8ST4Rq5RrlTKM2HQ":{"n":"سوق الخضار المركزي","a":"حي العنود","r":4.0,"c":10704,"ct":"الدمام"},"ChIJU6f2uDv9ST4R_H5JMf--4BY":{"n":"فروت ليفز للخضار والفواكه","a":"حي الزهور","r":4.9,"c":468,"ct":"الدمام"},"ChIJj6r2QwD9ST4RLcLMe-EFxxg":{"n":"سلة الضيف للخضار والفواكه","a":"حي النور","r":4.4,"c":487,"ct":"الدمام"},"ChIJnRVuTd77ST4RI-Lm31bZo2U":{"n":"فاكهة وتمرة","a":"حي الشفا","r":4.8,"c":188,"ct":"الدمام"},"ChIJn4UpUUn8ST4RMOhNP1gl_aU":{"n":"أفندينا للمخبوزات والحلويات","a":"الأثير – طريق الأمير نايف","r":4.3,"c":5981,"ct":"الدمام"},"ChIJzQzcGq_7ST4RjNcWUeTV10E":{"n":"بيكنق أب","a":"مدينة العمال","r":4.5,"c":2050,"ct":"الدمام"},"ChIJoTS87nH7ST4RVPvV_P_UgcY":{"n":"مخبز سافور","a":"طريق الأمير محمد بن فهد","r":4.5,"c":937,"ct":"الدمام"},"ChIJwRf9S1v7ST4RXtG-nesk-Gk":{"n":"مخبز المعامير","a":"حي الشفا","r":4.3,"c":979,"ct":"الدمام"},"ChIJwxrhi879ST4R2EMtk0drwCo":{"n":"عطار كيف القمة","a":"الحياة بلازا – العنود","r":4.9,"c":149,"ct":"الدمام"},"ChIJj53IKN39ST4Rpq4YdoEI9-M":{"n":"عطارة وأكثر","a":"حي غرناطة","r":4.9,"c":49,"ct":"الدمام"},"ChIJC25iIHj9ST4RMRJNUomHdn0":{"n":"عطارة الأعشاب الشرقية","a":"شارع علي بن أبي طالب","r":4.4,"c":71,"ct":"الدمام"},"ChIJCR4UI0X9ST4R5kZcV5x0b2M":{"n":"محامص ومطاحن السوادي","a":"العنود – طريق الأمير نايف","r":4.3,"c":543,"ct":"الدمام"},"ChIJdxUTJGv7ST4RC-T6-JhkAiY":{"n":"ريميدي للقهوة المختصة","a":"الشاطئ الشرقي","r":4.9,"c":1593,"ct":"الدمام"},"ChIJAXAV7J77ST4RY86-IEL7B6Y":{"n":"محمصة حصاد","a":"حي الريان","r":4.6,"c":616,"ct":"الدمام"},"ChIJMUPPNcL9ST4ReDPUw8i16jQ":{"n":"محمصة أورن","a":"الفيصلية","r":4.8,"c":362,"ct":"الدمام"},"ChIJs0GwXTL8ST4RfsKRtYb4PoI":{"n":"حلويات منافذ","a":"المحمدية – طريق الأمير نايف","r":4.2,"c":5794,"ct":"الدمام"},"ChIJH6AT1zv9ST4RO-b0_amoB0U":{"n":"مدينة الحلويات والمكسرات","a":"حي العزيزية","r":4.0,"c":268,"ct":"الدمام"},"ChIJ0Xu90Kj9ST4RumHqbqHCkAo":{"n":"فصفص وناسة (محامص)","a":"حي الدواسر","r":4.5,"c":104,"ct":"الدمام"},"ChIJiR7RLwoDNj4R8c0KXFjhqrc":{"n":"الإكليل للبلاستيك والمنظفات","a":"حي الأمانة","r":4.6,"c":75,"ct":"الدمام"},"ChIJvR-lf7jjST4RZTYY3C146kA":{"n":"لمعان المنزل للمنظفات والبلاستيك","a":"حي الندى","r":4.6,"c":68,"ct":"الدمام"},"ChIJ3ZJHSfv9ST4RvsaT-WJTOd0":{"n":"الغيث للبلاستيك","a":"حي العنود","r":3.7,"c":45,"ct":"الدمام"},"ChIJHU2UfADjST4RB8t1A76fo5s":{"n":"صيدلية إكسير 17","a":"حي الواحة","r":4.8,"c":83,"ct":"الدمام"},"ChIJ8d5kq3zjST4Ry3aFzLQzptE":{"n":"صيدلية الدواء","a":"حي الشعلة","r":4.2,"c":188,"ct":"الدمام"},"ChIJt8bV0KvkST4Rw8Ay1Vg7sxc":{"n":"صيدلية الدواء","a":"حي النزهة","r":3.7,"c":119,"ct":"الدمام"},"ChIJr4J-6sT7ST4RbySAqk3ewZ0":{"n":"H2OMart سوق المياه","a":"المزروعية – شارع الملك سعود","r":4.5,"c":60,"ct":"الدمام"},"ChIJJ1-KGJn7ST4RmdWgUkNkAUk":{"n":"بردة للمياه والمرطبات","a":"حي الشفا","r":4.5,"c":26,"ct":"الدمام"},"ChIJfytgVbTjST4R0Pr4sZwFYso":{"n":"فخر الوطن للمياه (جملة)","a":"حي المنار","r":4.7,"c":39,"ct":"الدمام"},"ChIJjT_lSMj7ST4RoURChKBTrP0":{"n":"لولو هايبر – الشاطئ","a":"طريق الأمير محمد بن فهد","r":4.3,"c":21889,"ct":"الدمام"},"ChIJaXN_OwD7ST4RbRU75uRqI_I":{"n":"الوفاء هايبر ماركت (سيكو)","a":"حي الربيع","r":4.7,"c":6908,"ct":"الدمام"},"ChIJ5y05kDr9ST4RVXgY62ePDXo":{"n":"لولو هايبر – الريان","a":"حي الريان","r":4.3,"c":4327,"ct":"الدمام"},"ChIJPVrXMzP9ST4Rvsnc6h6T6WM":{"n":"لولو هايبر – العدامة","a":"حي العدامة","r":4.4,"c":3259,"ct":"الدمام"},"ChIJZz13ttXnST4RgK5TgsSvq74":{"n":"MVC مركز اللحوم الطازجة","a":"حي العليا","r":4.5,"c":632,"ct":"الخبر"},"ChIJ3WoyuN7pST4R2QqLolRBkHM":{"n":"الركن المتميز للحوم الطازجة","a":"الثقبة – شارع مكة","r":4.0,"c":600,"ct":"الخبر"},"ChIJ7_HFAHDoST4RRyMSB2lR62g":{"n":"ملحمة الياسمين الشامية","a":"العقربية – شارع 22","r":4.3,"c":189,"ct":"الخبر"},"ChIJ0x1LE87pST4RX1T8K9RYop0":{"n":"لحوم الخبر","a":"الخبر الشمالية – شارع الملك فهد","r":4.8,"c":44,"ct":"الخبر"},"ChIJi_szTVbpST4RNPeYfi2U3Og":{"n":"فريش تشيكن","a":"العقربية – شارع 10","r":4.4,"c":42,"ct":"الخبر"},"ChIJwZIMQ-jpST4R3DRWiMfN2Rg":{"n":"النور للدواجن","a":"العقربية – شارع 22","r":4.8,"c":14,"ct":"الخبر"},"ChIJMVDZZrDDST4RVDTYexGbVZM":{"n":"نور الدواجن","a":"حي القرشي","r":4.8,"c":19,"ct":"الخبر"},"ChIJscM_qcDCST4R3AxLwhnblkc":{"n":"جزر فرسان للخضار والفواكه","a":"حي ابن سينا","r":3.9,"c":220,"ct":"الخبر"},"ChIJkyPkjCHoST4R_Fj1-GqC_rI":{"n":"مركز الخليج للخضار والفواكه","a":"الخبر الجنوبية – شارع 19","r":3.9,"c":113,"ct":"الخبر"},"ChIJifU6gKLDST4RPvUW7PkxS1Q":{"n":"الثمرة الطيبة للخضار والفواكه","a":"شارع الرياض – شارع 25","r":4.5,"c":34,"ct":"الخبر"},"ChIJ1_b7kB7oST4RcztXF1c3TSM":{"n":"البستان للخضار والفواكه","a":"الثقبة – شارع بريدة","r":4.0,"c":46,"ct":"الخبر"},"ChIJn0GiG8rpST4R3SBR7llsvGw":{"n":"دوت بيكري","a":"الكورنيش – شارع الأمير تركي","r":4.6,"c":3966,"ct":"الخبر"},"ChIJWXDrzinoST4RerqQWf1Wqzs":{"n":"فرح أفندينا للمخبوزات","a":"الدغيثر – شارع الأمير تركي","r":4.3,"c":2631,"ct":"الخبر"},"ChIJPSoXhnL9ST4RBSkGgRt7nWQ":{"n":"ليفان للمخبوزات","a":"الخبر الشمالية – شارع الأمير سعد","r":4.3,"c":1863,"ct":"الخبر"},"ChIJL2f8kh7oST4R-19yLdR8anE":{"n":"مخبز الخبر الآلي","a":"الخبر الجنوبية – شارع 20","r":4.3,"c":988,"ct":"الخبر"},"ChIJJ2lHiQ_oST4R8Z08B4jtDKo":{"n":"الحسين للعطارة","a":"الثقبة – شارع جدة","r":4.8,"c":7074,"ct":"الخبر"},"ChIJpciyaNLDST4Rcb5TW-Ik6-A":{"n":"الحسين للعطارة","a":"مجمع الحكير تايم – الخزامى","r":4.9,"c":5597,"ct":"الخبر"},"ChIJ87KDGFjpST4RLKVKA_oiWZU":{"n":"كنز العطارة","a":"الثقبة – الشارع 14","r":4.9,"c":417,"ct":"الخبر"},"ChIJly_bpCzmST4RYXbjL527_lA":{"n":"محمصة ومقهى قاف","a":"حي العليا","r":4.4,"c":7509,"ct":"الخبر"},"ChIJ9cYn8n7pST4RV-eQcfyIfq8":{"n":"سويل للتحميص","a":"الكورنيش – شارع الأمير تركي","r":4.5,"c":1929,"ct":"الخبر"},"ChIJs-8WMejpST4RbHpX3Z_PIYc":{"n":"محمصة حصاد","a":"الخبر الشمالية – طريق الملك فيصل","r":4.7,"c":892,"ct":"الخبر"},"ChIJgTv-JCLpST4Rk6_NQhQmSes":{"n":"محمصة حقبة","a":"الخبر الشمالية","r":4.9,"c":370,"ct":"الخبر"},"ChIJXeg6iyPoST4RtUXagCM1ueI":{"n":"برج القاهرة محامص وتسالي","a":"الخبر الجنوبية – شارع 4","r":4.4,"c":107,"ct":"الخبر"},"ChIJE74dCznoST4RKex1LC8JSY0":{"n":"النقلي للحلويات","a":"الخبر الشمالية – شارع 10","r":3.8,"c":213,"ct":"الخبر"},"ChIJN_FhnznoST4RbBL5vc7hprs":{"n":"أريج الحلا للحلويات والمكسرات","a":"شارع الأمير بندر","r":3.9,"c":115,"ct":"الخبر"},"ChIJlX6HqA_oST4RVENIK2dI7Qc":{"n":"الحارث بلاستيك","a":"الثقبة – شارع 11","r":4.1,"c":223,"ct":"الخبر"},"ChIJh3cNxljpST4R6BOmFYBbeYE":{"n":"مزلاج (بلاستيك ومنظفات جملة)","a":"الثقبة – شارع جدة","r":4.6,"c":57,"ct":"الخبر"},"ChIJ5yr9B5_pST4RyDvXyA0U7Xk":{"n":"عذوبة الشرق للبلاستيك","a":"الثقبة – شارع 11","r":4.7,"c":52,"ct":"الخبر"},"ChIJV3HtuQ7oST4Rc9TCRLJykZs":{"n":"صيدلية الغدير (24 ساعة)","a":"الثقبة – شارع 10","r":4.1,"c":194,"ct":"الخبر"},"ChIJ_2yO8c_pST4RHnRxDX0r7vQ":{"n":"صيدلية آدم 51","a":"مدينة العمال – شارع 16","r":4.3,"c":132,"ct":"الخبر"},"ChIJKdBgK3PoST4RwR1nvfFZ_UE":{"n":"صيدلية النهدي","a":"حي العقربية","r":4.1,"c":337,"ct":"الخبر"},"ChIJESGXXSnmST4ROAd0Lbi5INs":{"n":"صيدلية الدواء","a":"الخبر الشمالية – الأمير نايف","r":4.1,"c":250,"ct":"الخبر"},"ChIJH0EnLPnDST4RnzL9tzjYZVs":{"n":"سلاسل العالمية للمياه","a":"حي الجسر","r":4.2,"c":58,"ct":"الخبر"},"ChIJbzYDPADdST4Rrmpznjh3WIk":{"n":"أكوا مارت للمياه (جملة)","a":"حي الشراع","r":4.4,"c":31,"ct":"الخبر"},"ChIJiZwt1ITCST4RVF9c5er0Cw4":{"n":"لولو هايبر – الخبر","a":"قرب المدرسة الفلبينية","r":4.2,"c":31472,"ct":"الخبر"},"ChIJjZcNGM7nST4RlEpj6YwrHCs":{"n":"نستو هايبر","a":"حي العليا – طريق خادم الحرمين","r":4.2,"c":17990,"ct":"الخبر"},"ChIJ3xmbD9rnST4RZ8H88h5PDko":{"n":"كارفور – الراشد مول","a":"حي العليا","r":4.1,"c":10112,"ct":"الخبر"},"ChIJL_4O0-joST4RpuLvdsuf6OM":{"n":"بنده هايبر – إيريا مول","a":"حي الروابي – طريق الملك فيصل","r":4.2,"c":5688,"ct":"الخبر"},"ChIJLYSD_TX-ST4RRlKvOo4VUfA":{"n":"ملحمة الشايب","a":"حي النور – شارع عمر بن عبدالعزيز","r":4.7,"c":262,"ct":"سيهات"},"ChIJs2Ltn0r-ST4RIJMhIvPY12A":{"n":"ملحمة آل قيصوم","a":"المنتزه – طريق الملك عبدالعزيز","r":4.1,"c":439,"ct":"سيهات"},"ChIJJ-M1dUr-ST4RUN-Zh_iuDII":{"n":"المسكين للحوم والدواجن","a":"حي النور","r":4.3,"c":251,"ct":"سيهات"},"ChIJ14fqp7D_ST4RJx8HRP1WdhI":{"n":"ملحمة آل عيد","a":"حي النور","r":4.6,"c":95,"ct":"سيهات"},"ChIJzbx7Jgb_ST4Rpf4TCMLxbNI":{"n":"نايف آند بون بوتيك اللحوم","a":"حي الكوثر","r":4.6,"c":393,"ct":"سيهات"},"ChIJq06nWwD_ST4RLOOUSFRp3kg":{"n":"دواجن النقي","a":"طريق الملك عبدالعزيز","r":4.9,"c":29,"ct":"سيهات"},"ChIJm5tgvCn_ST4RNDL1Lbcn_n8":{"n":"زاد الطازج للدجاج","a":"حي الزهور","r":4.2,"c":12,"ct":"سيهات"},"ChIJK_4YCWT_ST4R7zd-AeZ3bjQ":{"n":"توت ورمان للخضار والفواكه","a":"حي الطف","r":4.6,"c":135,"ct":"سيهات"},"ChIJ_Y8rr8j_ST4RGtesLLKsW8o":{"n":"الشويخات للخضار والفواكه","a":"غرناطة – شارع أحمد شوقي","r":4.8,"c":64,"ct":"سيهات"},"ChIJT5yafUL-ST4RCXglvzwOY1M":{"n":"أبو المكارم للخضار والفواكه","a":"الفردوس – طريق الملك عبدالعزيز","r":4.4,"c":56,"ct":"سيهات"},"ChIJtxAUYD7-ST4R4Bq-TJbHD4s":{"n":"درة سيهات للخضار والفواكه","a":"حي السلام – شارع مكة","r":4.2,"c":46,"ct":"سيهات"},"ChIJrRWsJkD-ST4RGo0Lk4L5R4Q":{"n":"مخبز العصري","a":"حي الزهور – شارع مكة","r":4.4,"c":1759,"ct":"سيهات"},"ChIJc3hGl0H-ST4R431-v6ZGsRY":{"n":"مخبز زين الدين","a":"حي السلام","r":4.4,"c":1586,"ct":"سيهات"},"ChIJzQjeajj_ST4RAWfHJHLpOAA":{"n":"مخبز الرغيف الفاخر","a":"حي السلام – شارع 15","r":4.3,"c":834,"ct":"سيهات"},"ChIJEyZuY2f_ST4RClsc30EQEZU":{"n":"مخبز سدرة رحال","a":"حي النسيم – طريق الخليج","r":4.5,"c":282,"ct":"سيهات"},"ChIJJQiVpjL_ST4Rol4xKSgGaXI":{"n":"حكاية عشبة","a":"حي الطف","r":3.9,"c":75,"ct":"سيهات"},"ChIJXwFSNBv_ST4R8VOjjQICu2Q":{"n":"الجواد الذهبي للعطارة","a":"الديرة – شارع عمر بن عبدالعزيز","r":4.6,"c":14,"ct":"سيهات"},"ChIJG0x3YQD_ST4RWcpZVviLmPs":{"n":"نكهة المشروب البلاتيني","a":"قرطبة – طريق الملك عبدالعزيز","r":4.8,"c":912,"ct":"سيهات"},"ChIJFXhv7z__ST4RpCwlAA3x8YI":{"n":"مقهى ومحمصة سورن","a":"الفردوس","r":4.2,"c":921,"ct":"سيهات"},"ChIJz_C5YwD_ST4R2ZGun1qhUdQ":{"n":"محمصة سمبلسيتي","a":"المنتزه – طريق الخليج","r":4.3,"c":245,"ct":"سيهات"},"ChIJo-o4ssD_ST4RhGvBsYR-730":{"n":"محمصة شهبا لوز","a":"حي الخليج – شارع 15","r":4.6,"c":67,"ct":"سيهات"},"ChIJWYCXmuj_ST4RW7ztHcRMJnQ":{"n":"توب سويتس","a":"قرطبة – طريق الخليج","r":4.1,"c":1761,"ct":"سيهات"},"ChIJcxNZWkT-ST4RTcKahaOOvr4":{"n":"مكسرات الخليج","a":"المنتزه – شارع 15","r":4.5,"c":184,"ct":"سيهات"},"ChIJB2xZQTb-ST4RJHKUY1MrzMY":{"n":"حلويات مزرعة","a":"الديرة","r":4.4,"c":30,"ct":"سيهات"},"ChIJQ9QQywD_ST4RaJK25s3T7n8":{"n":"مطرق اللوز للبلاستيك","a":"الفردوس – شارع 15","r":4.6,"c":51,"ct":"سيهات"},"ChIJv_kcoPn_ST4R3o8ziPiwbio":{"n":"العلي للبلاستيك والمنظفات","a":"حي النور","r":3.4,"c":30,"ct":"سيهات"},"ChIJcUWykDX-ST4RLD8SWqnqbNI":{"n":"صيدلية إكسير","a":"حي الخصاب","r":4.3,"c":70,"ct":"سيهات"},"ChIJFcOh7cv_ST4RRv7RVVHV3O0":{"n":"صيدلية المهنا","a":"حي قرطبة","r":4.4,"c":78,"ct":"سيهات"},"ChIJ3Rhrb8z_ST4Rwz1Mxt3sMe4":{"n":"صيدلية المتحدة","a":"الكوثر – طريق الخليج","r":4.6,"c":77,"ct":"سيهات"},"ChIJMZ3jT07-ST4RZx_ra9cOlXw":{"n":"صيدلية إكسير","a":"المنتزه – طريق الخليج","r":4.1,"c":37,"ct":"سيهات"},"ChIJZdSGhhz_ST4R2p1uTryaae0":{"n":"ركن القسمة للمياه (جملة)","a":"الديرة","r":4.4,"c":28,"ct":"سيهات"},"ChIJ3UszytwBNj4Reuzev10Vv7E":{"n":"شركة الكوثر لتعبئة المياه","a":"الصناعية","r":4.6,"c":701,"ct":"سيهات"},"ChIJ7V4wvo8BNj4RHYfr9Xl6UMY":{"n":"صفا النابية للمياه","a":"حي النابية","r":5.0,"c":3,"ct":"سيهات"},"ChIJZaU5Bxv_ST4RASS-5xZG-_Q":{"n":"أسواق المنتزه","a":"غرناطة – طريق الخليج","r":4.2,"c":1716,"ct":"سيهات"},"ChIJKbeOa0r-ST4RhKt8JI1L65I":{"n":"أسواق المنتزه 1","a":"حي النور","r":4.2,"c":1264,"ct":"سيهات"},"ChIJPY2-uED-ST4RAx_rm9BAS4E":{"n":"مزايا سيهات","a":"حي السلام","r":4.1,"c":979,"ct":"سيهات"},"ChIJpb_V57P_ST4RYlJh_rK_KgI":{"n":"أسواق نهلة","a":"غرناطة","r":4.5,"c":107,"ct":"سيهات"}});
+const CITY_G={"dammam":{"meat":["ChIJf0WPKI_9ST4Rjn9sB-dpYI0","ChIJuRr8aZz9ST4RWd9c4jAKKh0","ChIJ6_Gd31n8ST4RZdiW7y2wIR4","ChIJ4X2ZF0T7ST4RyrXZoRuRDFA"],"poultry":["ChIJP3EcRgj9ST4R7AksnelMO3g","ChIJu1Nh75P9ST4Rta5__UsllsY","ChIJ135mbvP9ST4Rx-k2yvUfmrg","ChIJO7nkG-X7ST4REkoz0_19OQ0"],"fish":["ChIJFcbllzb8ST4R5WQEMT6XWpY"],"produce":["ChIJvz06GjH8ST4Rq5RrlTKM2HQ","ChIJU6f2uDv9ST4R_H5JMf--4BY","ChIJj6r2QwD9ST4RLcLMe-EFxxg","ChIJnRVuTd77ST4RI-Lm31bZo2U"],"bakery":["ChIJn4UpUUn8ST4RMOhNP1gl_aU","ChIJzQzcGq_7ST4RjNcWUeTV10E","ChIJoTS87nH7ST4RVPvV_P_UgcY","ChIJwRf9S1v7ST4RXtG-nesk-Gk"],"spice":["ChIJwxrhi879ST4R2EMtk0drwCo","ChIJj53IKN39ST4Rpq4YdoEI9-M","ChIJC25iIHj9ST4RMRJNUomHdn0"],"coffee":["ChIJCR4UI0X9ST4R5kZcV5x0b2M","ChIJdxUTJGv7ST4RC-T6-JhkAiY","ChIJAXAV7J77ST4RY86-IEL7B6Y","ChIJMUPPNcL9ST4ReDPUw8i16jQ"],"nuts":["ChIJs0GwXTL8ST4RfsKRtYb4PoI","ChIJH6AT1zv9ST4RO-b0_amoB0U","ChIJ0Xu90Kj9ST4RumHqbqHCkAo"],"plastic":["ChIJiR7RLwoDNj4R8c0KXFjhqrc","ChIJvR-lf7jjST4RZTYY3C146kA","ChIJ3ZJHSfv9ST4RvsaT-WJTOd0"],"pharmacy":["ChIJHU2UfADjST4RB8t1A76fo5s","ChIJ8d5kq3zjST4Ry3aFzLQzptE","ChIJt8bV0KvkST4Rw8Ay1Vg7sxc"],"water":["ChIJr4J-6sT7ST4RbySAqk3ewZ0","ChIJJ1-KGJn7ST4RmdWgUkNkAUk","ChIJfytgVbTjST4R0Pr4sZwFYso"],"market":["ChIJjT_lSMj7ST4RoURChKBTrP0","ChIJaXN_OwD7ST4RbRU75uRqI_I","ChIJ5y05kDr9ST4RVXgY62ePDXo","ChIJPVrXMzP9ST4Rvsnc6h6T6WM"],"ramadan":["ChIJjT_lSMj7ST4RoURChKBTrP0","ChIJaXN_OwD7ST4RbRU75uRqI_I","ChIJ5y05kDr9ST4RVXgY62ePDXo","ChIJPVrXMzP9ST4Rvsnc6h6T6WM","ChIJs0GwXTL8ST4RfsKRtYb4PoI","ChIJH6AT1zv9ST4RO-b0_amoB0U"]},"khobar":{"meat":["ChIJZz13ttXnST4RgK5TgsSvq74","ChIJ3WoyuN7pST4R2QqLolRBkHM","ChIJ7_HFAHDoST4RRyMSB2lR62g","ChIJ0x1LE87pST4RX1T8K9RYop0"],"poultry":["ChIJi_szTVbpST4RNPeYfi2U3Og","ChIJwZIMQ-jpST4R3DRWiMfN2Rg","ChIJMVDZZrDDST4RVDTYexGbVZM"],"fish":["ChIJFcbllzb8ST4R5WQEMT6XWpY"],"produce":["ChIJscM_qcDCST4R3AxLwhnblkc","ChIJkyPkjCHoST4R_Fj1-GqC_rI","ChIJifU6gKLDST4RPvUW7PkxS1Q","ChIJ1_b7kB7oST4RcztXF1c3TSM"],"bakery":["ChIJn0GiG8rpST4R3SBR7llsvGw","ChIJWXDrzinoST4RerqQWf1Wqzs","ChIJPSoXhnL9ST4RBSkGgRt7nWQ","ChIJL2f8kh7oST4R-19yLdR8anE"],"spice":["ChIJJ2lHiQ_oST4R8Z08B4jtDKo","ChIJpciyaNLDST4Rcb5TW-Ik6-A","ChIJ87KDGFjpST4RLKVKA_oiWZU"],"coffee":["ChIJly_bpCzmST4RYXbjL527_lA","ChIJ9cYn8n7pST4RV-eQcfyIfq8","ChIJs-8WMejpST4RbHpX3Z_PIYc","ChIJgTv-JCLpST4Rk6_NQhQmSes"],"nuts":["ChIJXeg6iyPoST4RtUXagCM1ueI","ChIJE74dCznoST4RKex1LC8JSY0","ChIJN_FhnznoST4RbBL5vc7hprs"],"plastic":["ChIJlX6HqA_oST4RVENIK2dI7Qc","ChIJh3cNxljpST4R6BOmFYBbeYE","ChIJ5yr9B5_pST4RyDvXyA0U7Xk"],"pharmacy":["ChIJV3HtuQ7oST4Rc9TCRLJykZs","ChIJ_2yO8c_pST4RHnRxDX0r7vQ","ChIJKdBgK3PoST4RwR1nvfFZ_UE","ChIJESGXXSnmST4ROAd0Lbi5INs"],"water":["ChIJH0EnLPnDST4RnzL9tzjYZVs","ChIJbzYDPADdST4Rrmpznjh3WIk"],"market":["ChIJiZwt1ITCST4RVF9c5er0Cw4","ChIJjZcNGM7nST4RlEpj6YwrHCs","ChIJ3xmbD9rnST4RZ8H88h5PDko","ChIJL_4O0-joST4RpuLvdsuf6OM"],"ramadan":["ChIJiZwt1ITCST4RVF9c5er0Cw4","ChIJjZcNGM7nST4RlEpj6YwrHCs","ChIJ3xmbD9rnST4RZ8H88h5PDko","ChIJL_4O0-joST4RpuLvdsuf6OM","ChIJXeg6iyPoST4RtUXagCM1ueI","ChIJE74dCznoST4RKex1LC8JSY0"]},"saihat":{"meat":["ChIJLYSD_TX-ST4RRlKvOo4VUfA","ChIJs2Ltn0r-ST4RIJMhIvPY12A","ChIJJ-M1dUr-ST4RUN-Zh_iuDII","ChIJ14fqp7D_ST4RJx8HRP1WdhI","ChIJzbx7Jgb_ST4Rpf4TCMLxbNI"],"poultry":["ChIJq06nWwD_ST4RLOOUSFRp3kg","ChIJJ-M1dUr-ST4RUN-Zh_iuDII","ChIJm5tgvCn_ST4RNDL1Lbcn_n8"],"fish":["ChIJ7-O0upz_NT4Rpw_U03dKMrc","ChIJFcbllzb8ST4R5WQEMT6XWpY"],"produce":["ChIJK_4YCWT_ST4R7zd-AeZ3bjQ","ChIJ_Y8rr8j_ST4RGtesLLKsW8o","ChIJT5yafUL-ST4RCXglvzwOY1M","ChIJtxAUYD7-ST4R4Bq-TJbHD4s"],"bakery":["ChIJrRWsJkD-ST4RGo0Lk4L5R4Q","ChIJc3hGl0H-ST4R431-v6ZGsRY","ChIJzQjeajj_ST4RAWfHJHLpOAA","ChIJEyZuY2f_ST4RClsc30EQEZU"],"spice":["ChIJJQiVpjL_ST4Rol4xKSgGaXI","ChIJXwFSNBv_ST4R8VOjjQICu2Q"],"coffee":["ChIJG0x3YQD_ST4RWcpZVviLmPs","ChIJFXhv7z__ST4RpCwlAA3x8YI","ChIJz_C5YwD_ST4R2ZGun1qhUdQ","ChIJo-o4ssD_ST4RhGvBsYR-730"],"nuts":["ChIJWYCXmuj_ST4RW7ztHcRMJnQ","ChIJcxNZWkT-ST4RTcKahaOOvr4","ChIJB2xZQTb-ST4RJHKUY1MrzMY"],"plastic":["ChIJQ9QQywD_ST4RaJK25s3T7n8","ChIJv_kcoPn_ST4R3o8ziPiwbio"],"pharmacy":["ChIJcUWykDX-ST4RLD8SWqnqbNI","ChIJFcOh7cv_ST4RRv7RVVHV3O0","ChIJ3Rhrb8z_ST4Rwz1Mxt3sMe4","ChIJMZ3jT07-ST4RZx_ra9cOlXw"],"water":["ChIJZdSGhhz_ST4R2p1uTryaae0","ChIJ3UszytwBNj4Reuzev10Vv7E","ChIJ7V4wvo8BNj4RHYfr9Xl6UMY"],"market":["ChIJZaU5Bxv_ST4RASS-5xZG-_Q","ChIJKbeOa0r-ST4RhKt8JI1L65I","ChIJPY2-uED-ST4RAx_rm9BAS4E","ChIJpb_V57P_ST4RYlJh_rK_KgI"],"ramadan":["ChIJZaU5Bxv_ST4RASS-5xZG-_Q","ChIJKbeOa0r-ST4RhKt8JI1L65I","ChIJPY2-uED-ST4RAx_rm9BAS4E","ChIJpb_V57P_ST4RYlJh_rK_KgI","ChIJWYCXmuj_ST4RW7ztHcRMJnQ","ChIJcxNZWkT-ST4RTcKahaOOvr4"]}};
+const CITIES={qatif:"القطيف",saihat:"سيهات",dammam:"الدمام",khobar:"الخبر"};
+const QATIF_G=Object.fromEntries(RGROUPS.map(g=>[g.id,g.s.slice()]));
+let LS_SET={};try{LS_SET=JSON.parse(localStorage.getItem("cm_set"))||{}}catch(e){}
+const saveSet=()=>{try{localStorage.setItem("cm_set",JSON.stringify(LS_SET))}catch(e){}};
+const city=()=>CITIES[LS_SET.city]?LS_SET.city:"qatif";
+const cityName=()=>CITIES[city()];
+const myName=()=>(LS_SET.name||"").trim();
+let GBY={};
+function applyCity(){const c=city();GBY=Object.fromEntries(RGROUPS.map(g=>[g.id,{...g,s:c==="qatif"?QATIF_G[g.id]:(CITY_G[c][g.id]||QATIF_G[g.id]),t:c==="qatif"?g.t:g.t.replace("القطيف",CITIES[c])}]))}
+applyCity();
+const stCity=pid=>STORES[pid].ct||"القطيف";
+const stA=pid=>STORES[pid].a+(stCity(pid)!==cityName()?" – "+stCity(pid):"");
+const mapUrl=pid=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(STORES[pid].n+" "+stCity(pid))+"&query_place_id="+pid;
 
 const PREP={
  fish:["بدون تجهيز","منظّف كامل","منظّف ومقطّع","شرائح (ستيك)","فيليه","للقلي","للشوي","للصالونة"],
@@ -402,9 +486,15 @@ function kgOf(u){if(u==="ربع كيلو")return .25;if(u==="نص كيلو")retu
 function kgLabel(x){for(const w of WEIGHTS)if(Math.abs(kgOf(w)-x)<1e-9)return w;return (Math.round(x*100)/100)+" كيلو"}
 
 const KEY="aptShopList_v1";
-let state={sel:{},custom:{},closed:{},pref:{},lists:{},hist:{},shop:false};
+let state={sel:{},custom:{},closed:{},pref:{},lists:{},hist:{},fav:{},shop:false};
+const SF=["custom","pref","lists","hist","fav"];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sel)state=Object.assign(state,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};schedulePush()};
+function stampBy(){const nm=myName();if(!nm)return;let b=null;try{b=sync.base}catch(e){}
+  for(const k in state.sel){const v=state.sel[k];if(!v.by&&(!b||!(k in (b.sel||{})))&&Date.now()-(v.t||0)<6e4)v.by=nm}}
+const save=()=>{stampBy();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};schedulePush()};
+function isShared(){try{return !!sync.code}catch(e){return false}}
+function orderedCats(){const o=LS_SET.order||[],ix=c=>{const i=o.indexOf(c.id);return i<0?1000+cats.indexOf(c):i};return cats.slice().sort((a,b)=>ix(a)-ix(b))}
+const hiddenSet=()=>new Set(LS_SET.hide||[]);
 const openNotes=new Set(),pendRm=new Set();
 function updPend(){const b=document.getElementById("pendBar");if(!b)return;const n=pendRm.size;b.classList.toggle("show",n>0);if(n)document.getElementById("pendTxt").textContent=`ألغيت تحديد ${n} ${n>2&&n<11?"أصناف":"صنف"} — ما تنحذف إلا بعد الحفظ`}
 
@@ -440,7 +530,8 @@ function itemHTML(c,n,nq){
   if(nq){const i=norm(n).indexOf(nq);if(i>=0)label=esc(n.slice(0,i))+'<span class="hl">'+esc(n.slice(i,i+nq.length))+'</span>'+esc(n.slice(i+nq.length))}
   const pd=pendRm.has(k);
   return `<div class="it${v?" sel":""}${isC?" custom":""}${pd?" pend":""}" data-k="${esc(k)}">
-    <label><input type="checkbox"${v&&!pd?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}${lastBuy(k)}</span></label>
+    <label><input type="checkbox"${v&&!pd?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}${lastBuy(k)}${v&&v.by&&isShared()?`<small class="who">👤 ${esc(v.by)}</small>`:""}</span></label>
+    <button class="favb${state.fav[k]?" on":""}" type="button" aria-label="المفضلة" title="المفضلة">${state.fav[k]?"★":"☆"}</button>
     <button class="srch" type="button" aria-label="ابحث في المتاجر" title="ابحث في المتاجر">🔍</button>
     ${qtyHTML(c,n,v)}${exHTML(c,n,v)}</div>`;
 }
@@ -449,25 +540,32 @@ function render(){
   if(state.shop){renderShop();return}
   const nq=norm(query.trim());
   let html="",shown=0;
-  cats.forEach(c=>{
-    if(filterCat!=="sel"&&filterCat!=="all"&&filterCat!==c.id)return;
+  const isF=filterCat==="fav",hid=hiddenSet();let hidN=0;
+  orderedCats().forEach(c=>{
+    if(filterCat!=="sel"&&filterCat!=="all"&&!isF&&filterCat!==c.id)return;
+    if(filterCat==="all"&&!nq&&hid.has(c.id)){hidN++;return}
     let list=allItems(c);
     if(filterCat==="sel")list=list.filter(n=>state.sel[itemKey(c.id,n)]);
+    if(isF)list=list.filter(n=>state.fav[itemKey(c.id,n)]);
     if(nq)list=list.filter(n=>norm(n).includes(nq));
-    if((nq||filterCat==="sel")&&!list.length)return;
+    if((nq||filterCat==="sel"||isF)&&!list.length)return;
     shown++;
     const cnt=allItems(c).filter(n=>state.sel[itemKey(c.id,n)]).length;
-    const closed=state.closed[c.id]&&!nq&&filterCat!=="sel";
+    const closed=state.closed[c.id]&&!nq&&filterCat!=="sel"&&!isF;
     html+=`<section class="cat${closed?" closed":""}" id="c-${c.id}" data-cat="${c.id}">
       <div class="cat-h" data-toggle="${c.id}"><span class="em">${c.em}</span><span class="nm">${c.name}</span>
       <span class="cnt${cnt?" has":""}">${cnt?cnt+" مختار":list.length+" صنف"}</span><span class="arr">‹</span></div>
       <div class="items">${list.map(n=>itemHTML(c,n,nq)).join("")}`;
-    if(filterCat!=="sel")html+=`<form class="add" data-add="${c.id}"><input placeholder="أضف صنف غير موجود في ${c.name}…"><button>إضافة</button></form>`;
+    if(filterCat!=="sel"&&!isF)html+=`<form class="add" data-add="${c.id}"><input placeholder="أضف صنف غير موجود في ${c.name}…"><button>إضافة</button></form>`;
     html+=`</div></section>`;
   });
-  main.innerHTML=shown?dueBanner()+html:`<div class="empty">${filterCat==="sel"?"لم تختر أي صنف بعد.":"لا توجد نتائج — يمكنك إضافة الصنف يدوياً من داخل القسم المناسب."}</div>`;
+  if(hidN)html+=`<p class="hidnote">${hidN} ${hidN>2&&hidN<11?"أقسام مخفية":"قسم مخفي"} — تقدر تظهرها من <button class="lnk" data-open="set" type="button">⚙️ الإعدادات</button></p>`;
+  main.innerHTML=shown?(isF?favHead():"")+dueBanner()+html:`<div class="empty">${isF?"ما عندك أصناف مفضلة بعد — اضغط ☆ جنب أي صنف عشان يصير هنا، وبعدها تضيفها كلها بضغطة.":filterCat==="sel"?"لم تختر أي صنف بعد.":"لا توجد نتائج — يمكنك إضافة الصنف يدوياً من داخل القسم المناسب."}</div>`;
   renderChips();updateBar();
 }
+function favHead(){const ks=Object.keys(state.fav).filter(k=>{const [cid,...r]=k.split("|");return CBY[cid]&&allItems(CBY[cid]).includes(r.join("|"))});const miss=ks.filter(k=>!state.sel[k]).length;
+  return `<div class="favh"><span>⭐ <b>${ks.length}</b> صنف مفضل${miss<ks.length?` · ${ks.length-miss} منها في القائمة`:""}</span><button class="primary sm" id="favAll" type="button"${miss?"":" disabled"}>➕ أضف كل المفضلة للقائمة${miss?` (${miss})`:""}</button></div>`}
+function newSel(k){const [cid,...r]=k.split("|"),n=r.join("|"),c=CBY[cid],m=modeOf(cid,n);return m==="w"?{q:1,u:"كيلو",t:Date.now()}:m==="g"?{q:1,u:"حبة",g:1100,t:Date.now()}:{q:1,u:c.unit,t:Date.now()}}
 function refreshRow(it){
   const [cid,...rest]=it.dataset.k.split("|"),n=rest.join("|"),c=CBY[cid];
   const tmp=document.createElement("div");tmp.innerHTML=itemHTML(c,n,norm(query.trim()));
@@ -477,11 +575,15 @@ function refreshRow(it){
   renderChips();updateBar();
 }
 function renderChips(){
-  let h=`<button class="chip${filterCat==="all"?" on":""}" data-f="all">الكل</button><button class="chip${filterCat==="sel"?" on":""}" data-f="sel">✔ المختار<b>${selCount()}</b></button>`;
-  cats.forEach(c=>{const n=allItems(c).filter(x=>state.sel[itemKey(c.id,x)]).length;
+  let h=`<button class="chip${filterCat==="all"?" on":""}" data-f="all">الكل</button><button class="chip${filterCat==="sel"?" on":""}" data-f="sel">✔ المختار<b>${selCount()}</b></button><button class="chip${filterCat==="fav"?" on":""}" data-f="fav">⭐ المفضلة${Object.keys(state.fav).length?`<b>${Object.keys(state.fav).length}</b>`:""}</button>`;
+  const hid=hiddenSet();orderedCats().forEach(c=>{if(hid.has(c.id)&&filterCat!==c.id)return;const n=allItems(c).filter(x=>state.sel[itemKey(c.id,x)]).length;
     h+=`<button class="chip${filterCat===c.id?" on":""}" data-f="${c.id}">${c.em} ${c.name}${n?`<b>${n}</b>`:""}</button>`});
-  chips.innerHTML=h;
+  chips.innerHTML=h;chArrows();
 }
+function chArrows(){const el=chips,max=el.scrollWidth-el.clientWidth,x=Math.abs(el.scrollLeft);$("#chR").classList.toggle("hide",max<4||x<4);$("#chL").classList.toggle("hide",max<4||x>=max-4)}
+chips.addEventListener("scroll",chArrows,{passive:true});window.addEventListener("resize",chArrows);
+$("#chL").addEventListener("click",()=>chips.scrollBy({left:-Math.max(160,chips.clientWidth*.7),behavior:"smooth"}));
+$("#chR").addEventListener("click",()=>chips.scrollBy({left:Math.max(160,chips.clientWidth*.7),behavior:"smooth"}));
 function updateBar(){
   const keys=Object.keys(state.sel);
   $("#total").textContent=keys.length;
@@ -517,8 +619,8 @@ function renderShop(){
     const st=STORES[g.pid];
     const rows=g.items.map(({c,n})=>({c,n,v:state.sel[itemKey(c.id,n)]})).sort((a,b)=>(a.v.done?1:0)-(b.v.done?1:0));
     const left=rows.filter(r=>!r.v.done).length;
-    h+=`<section class="cat shop"><div class="cat-h"><span class="em">${g.ems.join("")}</span><span class="nm">${esc(st.n)}<small>${esc(st.a)}</small></span><span class="cnt${left?" has":""}">${left?`باقي ${left} من ${rows.length}`:"✔ خلصت"}</span><a class="maplink" href="${mapUrl(g.pid)}" target="_blank" rel="noopener">📍</a></div>
-    <div class="items">${rows.map(({c,n,v})=>`<button class="shi${v.done?" done":""}" data-k="${esc(itemKey(c.id,n))}"><span class="ck">${v.done?"✔":""}</span><span class="ic">${iconFor(n,c)}</span><span class="t">${esc(n)}<small>${esc(qtyStr(c,n,v)+extraStr(c,n,v))}</small></span></button>`).join("")}</div></section>`;
+    h+=`<section class="cat shop"><div class="cat-h"><span class="em">${g.ems.join("")}</span><span class="nm">${esc(st.n)}<small>${esc(stA(g.pid))}</small></span><span class="cnt${left?" has":""}">${left?`باقي ${left} من ${rows.length}`:"✔ خلصت"}</span><a class="maplink" href="${mapUrl(g.pid)}" target="_blank" rel="noopener">📍</a></div>
+    <div class="items">${rows.map(({c,n,v})=>`<button class="shi${v.done?" done":""}" data-k="${esc(itemKey(c.id,n))}"><span class="ck">${v.done?"✔":""}</span><span class="ic">${iconFor(n,c)}</span><span class="t">${esc(n)}<small>${esc(qtyStr(c,n,v)+extraStr(c,n,v))}${isShared()?(v.done&&v.bb?` · ✔ ${esc(v.bb)}`:v.by?` · 👤 ${esc(v.by)}`:""):""}</small></span></button>`).join("")}</div></section>`;
   });
   main.innerHTML=groups.length?h:`<div class="empty">ما فيه أصناف مختارة.</div>`;
   $("#total").textContent=all;$("#catsUsed").textContent=`· اشتريت ${done}`;
@@ -531,7 +633,7 @@ $("#doneReset").addEventListener("click",()=>{for(const k in state.sel)delete st
 /* ---------- events (list mode) ---------- */
 main.addEventListener("click",e=>{
   const sh=e.target.closest(".shi");
-  if(sh){const k=sh.dataset.k,v=state.sel[k];if(v){v.done=!v.done;if(v.done){v.bt=Date.now();logBuy(k,v.bt)}else if(v.bt){unlogBuy(k,v.bt);delete v.bt}save();render()}return}
+  if(sh){const k=sh.dataset.k,v=state.sel[k];if(v){v.done=!v.done;if(v.done){v.bt=Date.now();logBuy(k,v.bt);if(myName())v.bb=myName()}else if(delete v.bb,v.bt){unlogBuy(k,v.bt);delete v.bt}save();render()}return}
   const t=e.target.closest("[data-toggle]");
   if(t){const id=t.dataset.toggle;state.closed[id]=!state.closed[id];save();t.parentElement.classList.toggle("closed");return}
   const nb=e.target.closest(".ntb");
@@ -539,6 +641,12 @@ main.addEventListener("click",e=>{
   const b=e.target.closest(".qty button");
   if(b){e.preventDefault();const it=b.closest(".it"),k=it.dataset.k,inp=it.querySelector(".qn");
     let q=Math.max(0.5,(parseFloat(inp.value)||1)+(+b.dataset.d));inp.value=q;if(state.sel[k]){state.sel[k].q=q;save()}}
+});
+main.addEventListener("click",e=>{
+  const f=e.target.closest(".favb");
+  if(f){e.preventDefault();const it=f.closest(".it"),k=it.dataset.k;if(state.fav[k])delete state.fav[k];else state.fav[k]=1;save();if(filterCat==="fav")render();else refreshRow(it);toast(state.fav[k]?"⭐ انضاف للمفضلة":"انشال من المفضلة");return}
+  if(e.target.id==="favAll"){let n=0;for(const k in state.fav){const [cid,...r]=k.split("|");if(!CBY[cid]||!allItems(CBY[cid]).includes(r.join("|"))||state.sel[k])continue;state.sel[k]=newSel(k);n++}save();render();toast(n?`انضاف ${n} صنف من المفضلة ✔`:"كل المفضلة موجودة في القائمة");return}
+  if(e.target.closest("[data-open=set]"))openSet();
 });
 main.addEventListener("input",e=>{if(e.target.classList.contains("nt")){const it=e.target.closest(".it"),v=state.sel[it.dataset.k];if(v){v.nt=e.target.value.trim();save()}}});
 main.addEventListener("change",e=>{
@@ -585,7 +693,7 @@ function buildMsg(){
   let out=`🛒 *Cart Mate — قائمة المشتريات*\n📅 ${ds}\n`,i=0;
   const line=(c,n)=>{i++;const v=state.sel[itemKey(c.id,n)];const pre=box?"☐ ":num?`${i}. `:"• ";return `${pre}${n}${showQ?` — ${qtyStr(c,n,v)}`:""}${extraStr(c,n,v)}\n`};
   if(byS){
-    byStore().forEach((g,idx)=>{const st=STORES[g.pid];out+=`\n${g.ems.join("")} *${idx+1}) ${st.n}* — ${st.a} (${g.items.length})\n`;g.items.forEach(({c,n})=>out+=line(c,n))});
+    byStore().forEach((g,idx)=>{const st=STORES[g.pid];out+=`\n${g.ems.join("")} *${idx+1}) ${st.n}* — ${stA(g.pid)} (${g.items.length})\n`;g.items.forEach(({c,n})=>out+=line(c,n))});
   }else{
     selectedByCat().forEach(({c,items})=>{out+=`\n${c.em} *${c.name}* (${items.length})\n`;items.forEach(n=>out+=line(c,n))});
   }
@@ -597,16 +705,18 @@ function recGroups(){const used={};selectedByCat().forEach(({c,items})=>{const g
   return TRIP.filter(g=>used[g]).map(g=>({...GBY[g],items:used[g]}))}
 function renderRecs(){const gs=recGroups(),el=$("#recs");
   if(!gs.length){el.innerHTML="";return}
-  el.innerHTML=`<h3>📍 محلات مقترحة في القطيف حسب اختياراتك</h3><p class="sub" style="margin:-4px 0 10px">اضغط «اعتماد» على المحل اللي تبيه، والرسالة حسب المحل ووضع التسوق يمشون عليه.</p>`+gs.map(g=>{const cur=pickStore(g.id);return `<div class="rg"><div class="rgh">${g.em} ${esc(g.t)}</div><div class="rgi">لـ: ${esc(g.items.slice(0,6).join("، "))}${g.items.length>6?"…":""}</div>
-   <div class="rs">${g.s.map(pid=>{const x=STORES[pid],on=pid===cur;return `<div class="st${on?" on":""}"><b>${esc(x.n)}</b><span>${esc(x.a)}${x.r?` · ★ ${x.r} (${x.c})`:""}</span><div class="sta"><a href="${mapUrl(pid)}" target="_blank" rel="noopener">الخريطة ↗</a><button data-g="${g.id}" data-pid="${pid}">${on?"✔ معتمد":"اعتماد"}</button></div></div>`}).join("")}</div></div>`}).join("")+
+  el.innerHTML=`<h3>📍 محلات مقترحة في ${esc(cityName())} حسب اختياراتك <button class="lnk" data-open="set" type="button">تغيير المدينة</button></h3><p class="sub" style="margin:-4px 0 10px">اضغط «اعتماد» على المحل اللي تبيه، والرسالة حسب المحل ووضع التسوق يمشون عليه.</p>`+gs.map(g=>{const cur=pickStore(g.id);return `<div class="rg"><div class="rgh">${g.em} ${esc(g.t)}</div><div class="rgi">لـ: ${esc(g.items.slice(0,6).join("، "))}${g.items.length>6?"…":""}</div>
+   <div class="rs">${g.s.map(pid=>{const x=STORES[pid],on=pid===cur;return `<div class="st${on?" on":""}"><b>${esc(x.n)}</b><span>${esc(stA(pid))}${x.r?` · ★ ${x.r} (${x.c})`:""}</span><div class="sta"><a href="${mapUrl(pid)}" target="_blank" rel="noopener">الخريطة ↗</a><button data-g="${g.id}" data-pid="${pid}">${on?"✔ معتمد":"اعتماد"}</button></div></div>`}).join("")}</div></div>`}).join("")+
    `<div class="notes"><b>📝 ملاحظات</b><ul>
-<li>ما فيه فرع للحسين توب اب في القطيف، وأقرب فرع له في الدمام بحي المحمدية، ومكتوب جنبه إنه في الدمام.</li>
-<li>اسم «سوبريم» في قسم الأسماك حسب التسمية المحلية، وما فيه مصدر مكتوب يؤكده.</li>
+${city()==="qatif"?`<li>ما فيه فرع للحسين توب اب في القطيف، وأقرب فرع له في الدمام بحي المحمدية، ومكتوب جنبه إنه في الدمام.</li>
+<li>اسم «سوبريم» في قسم الأسماك حسب التسمية المحلية، وما فيه مصدر مكتوب يؤكده.</li>`:cityNote()}
 <li>التقييمات وأوقات الدوام ممكن تتغير، فتأكد من أوقات الدوام في الخريطة قبل ما تروح للمحل.</li>
 </ul></div><p class="attr">بيانات المحلات والتقييمات من خرائط Google (نوفمبر 2026).</p>`}
+function cityNote(){const c=city();return c==="khobar"?"<li>ما لقيت سوق سمك مستقل داخل الخبر، فحطيت سوق الدمام المركزي (حي العنود) — والهايبرات فيها أقسام سمك.</li>":c==="saihat"?"<li>للسمك: سوق القطيف المركزي أو سوق الدمام المركزي هم الأقرب لسيهات.</li>":"<li>سوق الدمام المركزي في حي العنود فيه السمك واللحوم والخضار بنفس المكان.</li>"}
+$("#recs").addEventListener("click",e=>{if(e.target.closest("[data-open=set]"))openSet()});
 $("#recs").addEventListener("click",e=>{const b=e.target.closest("button[data-pid]");if(!b)return;state.pref[b.dataset.g]=b.dataset.pid;save();renderRecs();setMsg()});
 function recText(){const gs=recGroups();if(!gs.length)return "";
-  return "\n\n📍 *محلات مقترحة في القطيف*\n"+gs.map(g=>{const cur=pickStore(g.id);const order=[cur,...g.s.filter(p=>p!==cur)];return `${g.em} ${g.t}: `+order.slice(0,3).map(pid=>`${STORES[pid].n} (${STORES[pid].a})`).join("، ")}).join("\n")}
+  return "\n\n📍 *محلات مقترحة في "+cityName()+"*\n"+gs.map(g=>{const cur=pickStore(g.id);const order=[cur,...g.s.filter(p=>p!==cur)];return `${g.em} ${g.t}: `+order.slice(0,3).map(pid=>`${STORES[pid].n} (${stA(pid)})`).join("، ")}).join("\n")}
 function setMsg(){const m=buildMsg();$("#msg").value=m;$("#waBtn").href="https://wa.me/?text="+encodeURIComponent(m);$("#optRecL").style.display=$("#optBy").value==="store"?"none":""}
 $("#msg").addEventListener("input",()=>{$("#waBtn").href="https://wa.me/?text="+encodeURIComponent($("#msg").value)});
 function openModal(){setMsg();renderRecs();$("#modal").classList.add("open")}
@@ -681,7 +791,7 @@ function openStores(k){
   $("#storeQ").textContent="«"+t+"»";
   $("#storeList").innerHTML=SHOPS.map(s=>s.u
     ?`<a class="sl" href="${s.u}${q}" target="_blank" rel="noopener"><b>${s.n}</b><span>بحث في المتجر ↗</span></a>`
-    :`<a class="sl map" href="https://www.google.com/maps/search/${encodeURIComponent(s.m)}" target="_blank" rel="noopener"><b>${s.n}</b><span>📍 ما عنده بحث أونلاين — يفتح الفروع</span></a>`).join("");
+    :`<a class="sl map" href="https://www.google.com/maps/search/${encodeURIComponent(s.m.replace("القطيف",cityName()))}" target="_blank" rel="noopener"><b>${s.n}</b><span>📍 ما عنده بحث أونلاين — يفتح الفروع</span></a>`).join("");
   $("#storeModal").classList.add("open");
 }
 main.addEventListener("click",e=>{const b=e.target.closest(".srch");if(!b)return;e.preventDefault();e.stopPropagation();openStores(b.closest(".it").dataset.k)},true);
@@ -693,8 +803,108 @@ function askConfirm(msg,ok,sub,alt){return new Promise(res=>{
   const done=v=>{m.classList.remove("open");$("#confirmYes").onclick=$("#confirmNo").onclick=ab.onclick=m.onclick=null;res(v)};
   $("#confirmYes").onclick=()=>done(true);$("#confirmNo").onclick=()=>done(false);ab.onclick=()=>done("alt");m.onclick=e=>{if(e.target===m)done(false)};
 })}
+/* ---------- settings: name, city, category order ---------- */
+function renderSetCats(){const o=orderedCats(),hid=hiddenSet();
+  $("#setCats").innerHTML=o.map((c,i)=>`<div class="scat${hid.has(c.id)?" off":""}" data-c="${c.id}"><span>${c.em} ${esc(c.name)}</span><button data-m="-1" type="button"${i?"":" disabled"} aria-label="فوق">↑</button><button data-m="1" type="button"${i<o.length-1?"":" disabled"} aria-label="تحت">↓</button><button data-h type="button" aria-label="إخفاء">${hid.has(c.id)?"🚫":"👁"}</button></div>`).join("")}
+function openSet(){$("#setName").value=LS_SET.name||"";$("#setCity").innerHTML=Object.entries(CITIES).map(([k,v])=>`<option value="${k}"${city()===k?" selected":""}>${v}</option>`).join("");renderSetCats();$("#setModal").classList.add("open")}
+$("#setBtn").addEventListener("click",openSet);
+$("#setName").addEventListener("input",e=>{LS_SET.name=e.target.value.trim().slice(0,20);saveSet()});
+$("#setName").addEventListener("change",()=>render());
+$("#setCity").addEventListener("change",e=>{LS_SET.city=e.target.value;saveSet();applyCity();if($("#modal").classList.contains("open")){setMsg();renderRecs()}render();toast("🏙️ المدينة: "+cityName())});
+$("#setCats").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const id=b.closest(".scat").dataset.c;
+  if(b.dataset.m){const o=orderedCats().map(c=>c.id),i=o.indexOf(id),j=i+(+b.dataset.m);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];LS_SET.order=o}
+  else{const h=hiddenSet();h.has(id)?h.delete(id):h.add(id);LS_SET.hide=[...h];if(filterCat===id)filterCat="all"}
+  saveSet();renderSetCats();render()});
+$("#setReset").addEventListener("click",()=>{delete LS_SET.order;delete LS_SET.hide;saveSet();renderSetCats();render();toast("رجع الترتيب الافتراضي")});
+/* ---------- "I'm going to the market" ---------- */
+let goPlace="السوق";
+function setGo(){
+  const used=recGroups().map(g=>STORES[pickStore(g.id)].n);
+  const places=[...new Set(["السوق","الهايبر","سوق السمك","الملحمة","الخضرة","المخبز","الصيدلية",...used])];
+  $("#goPlaces").innerHTML=places.map(p=>`<button class="chip${p===goPlace?" on":""}" type="button" data-p="${esc(p)}">${esc(p)}</button>`).join("");
+  const n=selCount(),link=isShared()?shareLink():"";
+  const m=`🚗 أنا رايح ${goPlace} الحين${myName()?` (${myName()})`:""}\nتحتاجون شي؟ ضيفوه في القائمة قبل لا أخلص 👇${link?"\n"+link:""}${n?`\n\n🛒 في القائمة الحين ${n} صنف.`:""}`;
+  $("#goMsg").value=m;$("#goWa").href="https://wa.me/?text="+encodeURIComponent(m);
+  $("#goHint").innerHTML=isShared()?"الرابط يفتح نفس القائمة المشتركة، وأي شي يضيفونه يطلع عندك فوراً.":`القائمة مو مشتركة للحين — <button class="lnk" id="goShare" type="button">🔗 شاركها</button> عشان يقدرون يضيفون عليها مباشرة.`;
+}
+$("#goBtn").addEventListener("click",()=>{setGo();$("#goModal").classList.add("open")});
+$("#goPlaces").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;goPlace=b.dataset.p;setGo()});
+$("#goMsg").addEventListener("input",e=>{$("#goWa").href="https://wa.me/?text="+encodeURIComponent(e.target.value)});
+$("#goCopy").addEventListener("click",async()=>{const t=$("#goMsg").value;if(window.AndroidBridge){AndroidBridge.copy(t);toast("تم النسخ");return}try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(_){toast("ما قدرت أنسخ")}});
+$("#goHint").addEventListener("click",e=>{if(e.target.id==="goShare"){$("#goModal").classList.remove("open");renderSync();$("#syncModal").classList.add("open")}});
+/* ---------- voice add ---------- */
+const AR_D="٠١٢٣٤٥٦٧٨٩";
+const NUMW={"واحد":1,"وحده":1,"اثنين":2,"ثنتين":2,"اثنان":2,"اثنتين":2,"ثلاث":3,"ثلاثه":3,"اربع":4,"اربعه":4,"خمس":5,"خمسه":5,"ست":6,"سته":6,"سبع":7,"سبعه":7,"ثمان":8,"ثمانيه":8,"ثمانه":8,"تسع":9,"تسعه":9,"عشر":10,"عشره":10,"دستتين":24};
+const VUNIT=[[/^(كرتون|كراتين|كرتونين)$/,"كرتون"],[/^(علبه|علب|علبتين)$/,"علبة"],[/^(ربطه|ربطات|ربطتين)$/,"ربطة"],[/^(كيس|اكياس|كيسين)$/,"كيس"],[/^(باكت|باكيت|باكو|باكتات|بكت)$/,"باكت"],[/^(حزمه|حزم)$/,"حزمة"],[/^(لتر|لترات)$/,"لتر"],[/^(جالون|جوالين)$/,"جالون"],[/^(درزن|دزينه|دسته)$/,"درزن"],[/^(حبه|حبات|حبتين)$/,"حبة"],[/^(قطعه|قطع)$/,"قطعة"]];
+const FILL=/^(و|ابي|ابغى|ابغي|ابا|نبي|نبغى|نبغي|اضف|ضيف|زيد|جيب|هات|اشتر|اشتري|لازم|نحتاج|احتاج|محتاجين|عطني|اعطني|لي|لنا|حق|بعد|كمان|ايضا|زين|اوكي|طيب|يا)$/;
+const VSYN={"ماء":"مياه","ماي":"مياه","مويه":"مياه","مي":"مياه","رز":"ارز","عيش":"ارز","طماط":"طماطم","بندوره":"طماطم","فراخ":"دجاج","بيبسي":"مشروبات غازيه","كلينكس":"مناديل"};
+const vn=t=>norm(t).replace(/[\(\)،,.!؟?]/g," ").split(/\s+/).filter(Boolean).map(w=>w.length>4&&w.startsWith("ال")?w.slice(2):w).map(w=>VSYN[w]||w).join(" ");
+let VIDX=null;
+function vIndex(){return VIDX||(VIDX=cats.flatMap(c=>c.items.map(n=>({c,n,nn:vn(n.replace(/\([^)]*\)/g," "))}))))}
+function vMatch(ph,hint){ph=vn(ph||"");if(!ph)return null;let best=null,bs=0;const pw=ph.split(" ");
+  const pool=vIndex().map((x,i)=>({...x,i})).concat(cats.flatMap(c=>(state.custom[c.id]||[]).map(n=>({c,n,nn:vn(n)}))));
+  for(const it of pool){const nn=it.nn;let sc=0;
+    if(nn===ph)sc=100;else if(nn.startsWith(ph+" "))sc=85-(it.i||0)/1000;else if(nn.includes(ph))sc=70-(it.i||0)/1000;
+    else if(nn.length>=3&&(" "+ph+" ").includes(" "+nn+" "))sc=55+nn.length/5;
+    else if(pw.length>1&&pw.every(w=>nn.includes(w)))sc=45-nn.length/10;
+    else if(pw[0].length>=3&&nn.split(" ")[0]===pw[0])sc=30-nn.length/10;
+    if(sc){const md=modeOf(it.c.id,it.n);if(hint==="n"&&md==="w")sc-=25;if(hint==="w"&&md!=="w"&&it.c.unit!=="كيلو")sc-=10;if(it.c.id==="ramadan")sc-=8;if(it.c.id==="baby")sc-=3}
+    if(sc>bs){bs=sc;best=it}}
+  if(!best&&/ه$/.test(ph))return vMatch(ph.slice(0,-1),hint);
+  return best?{...best,score:bs}:null}
+function vParseSeg(seg){
+  let w=seg.split(" ").filter(Boolean);while(w.length&&FILL.test(w[0]))w.shift();while(w.length&&/^(بس|لوسمحت|سمحت|لو)$/.test(w[w.length-1]))w.pop();
+  let t=" "+w.join(" ")+" ",kg=null,q=null,u=null;
+  const km=[[/ ربع كيلو /,.25],[/ (نص|نصف) كيلو /,.5],[/ كيلو و ?نص /,1.5],[/ كيلوين /,2]];
+  for(const [rx,v] of km)if(rx.test(t)){kg=v;t=t.replace(rx," ");break}
+  if(kg===null){const m=t.match(/ (\d+(?:\.\d+)?) ?(كيلو|كيلوات|كيلوهات|كيلوغرام|كجم) /);if(m){kg=+m[1];t=t.replace(m[0]," ")}
+    else{const m2=t.match(/ (\S+) (كيلو|كيلوات|كيلوهات) /);if(m2&&NUMW[m2[1]]){kg=NUMW[m2[1]];t=t.replace(m2[0]," ")}else if(/ كيلو /.test(t)){kg=1;t=t.replace(/ كيلو /," ")}}}
+  w=t.trim().split(" ").filter(Boolean);
+  const out=[];for(const x of w){if(q===null&&/^\d+(\.\d+)?$/.test(x)){q=+x;continue}if(q===null&&NUMW[x]){q=NUMW[x];continue}
+    if(q===null&&x.length>5&&/تين$/.test(x)){out.push(x.slice(0,-3)+"ه");q=2;continue}
+    const um=VUNIT.find(([rx])=>rx.test(x));if(um&&!u){u=um[1];if(q===null&&/ين$/.test(x))q=2;continue}out.push(x)}
+  const ph=out.join(" ");const a=vMatch(ph,kg!==null?"w":u&&u!=="حبة"?"n":"");return {ph,kg,q,u,a}}
+function vParse(text){
+  text=(text||"").replace(/[٠-٩]/g,d=>AR_D.indexOf(d)).replace(/كيلو\s*و\s*نص/g,"1.5 كيلو").replace(/(واحد|حبه|حبة)\s*و\s*نص/g,"1.5");
+  const raw=norm(text).replace(/[؟?!]/g," ").split(/\s*(?:،|,|(?<!\d)\.(?!\d)|\n|\s+ثم\s+|\s+كمان\s+)\s*/).filter(s=>s.trim());
+  const res=[];
+  raw.forEach(chunk=>{const parts=chunk.split(/\s+و\s*/).filter(Boolean);
+    parts.forEach((p,i)=>{p=p.trim();let A=vParseSeg(p);const alt=[];if(i>0)alt.push("و"+p);if(/^و\S{2,}/.test(p))alt.push(p.slice(1));alt.forEach(x=>{const B=vParseSeg(x);if(B.a&&(!A.a||B.a.score>A.a.score))A=B});res.push(A)})});
+  return res}
+let vRows=[];
+function vRender(){const rows=vParse($("#vText").value);vRows=rows.filter(r=>r.a&&r.a.score>=30);const miss=rows.filter(r=>!(r.a&&r.a.score>=30)&&r.ph);
+  $("#vList").innerHTML=(vRows.length?vRows.map((r,i)=>{const {c,n}=r.a,m=modeOf(c.id,n);const qs=m==="w"?kgLabel(r.kg||(r.q||1)):m==="g"?`${r.q||1} حبة`:`${r.q||1} ${r.u||c.unit}`;const ex=state.sel[itemKey(c.id,n)];
+    return `<label class="vrow"><input type="checkbox" data-i="${i}" checked><span class="ic">${iconFor(n,c)}</span><span style="flex:1">${esc(n)} — <b>${esc(qs)}</b><small>${c.em} ${esc(c.name)}${ex?" · موجود في القائمة وبتنزاد الكمية":""}</small></span></label>`}).join(""):`<div class="empty">ما فهمت ولا صنف — جرّب تقول اسم الصنف واضح.</div>`)
+    +(miss.length?`<div class="vmiss">ما لقيت: ${miss.map(r=>"«"+esc(r.ph)+"»").join("، ")} — تقدر تضيفها يدوياً من داخل القسم.</div>`:"");
+  $("#vAdd").disabled=!vRows.length}
+window.onVoiceResult=function(t){$("#micBtn").classList.remove("on");t=(t||"").trim();if(!t){toast("ما سمعت شي، جرّب مرة ثانية");return}$("#vText").value=t;vRender();$("#voiceModal").classList.add("open")};
+window.onVoiceError=function(m){$("#micBtn").classList.remove("on");toast(m||"ما سمعت شي، جرّب مرة ثانية")};
+let vRec=null;
+function startVoice(){
+  if(window.AndroidBridge){if(AndroidBridge.listen){$("#micBtn").classList.add("on");AndroidBridge.listen();return}toast("حمّل نسخة التطبيق الجديدة (APK) عشان تشتغل الإضافة بالصوت");return}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$("#vText").value="";vRender();$("#voiceModal").classList.add("open");toast("المتصفح ما يدعم الصوت — اكتب القائمة هنا أو استخدم Chrome");return}
+  if(vRec){try{vRec.stop()}catch(e){}return}
+  const r=new SR();vRec=r;r.lang="ar-SA";r.interimResults=false;r.maxAlternatives=1;
+  $("#micBtn").classList.add("on");toast("🎤 تكلم الحين… مثال: كيلو طماطم وخبز");
+  let got=false;r.onresult=e=>{got=true;onVoiceResult(e.results[0][0].transcript)};
+  r.onerror=e=>{got=true;onVoiceError(e.error==="not-allowed"||e.error==="service-not-allowed"?"اسمح للمتصفح يستخدم المايكروفون":"ما سمعت شي، جرّب مرة ثانية")};
+  r.onend=()=>{vRec=null;$("#micBtn").classList.remove("on");if(!got)toast("ما سمعت شي، جرّب مرة ثانية")};
+  try{r.start()}catch(e){vRec=null;onVoiceError()}
+}
+$("#micBtn").addEventListener("click",startVoice);
+$("#vAgain").addEventListener("click",()=>{$("#voiceModal").classList.remove("open");startVoice()});
+$("#vRe").addEventListener("click",vRender);
+$("#vAdd").addEventListener("click",()=>{let n=0;
+  document.querySelectorAll("#vList input[data-i]:checked").forEach(cb=>{const r=vRows[+cb.dataset.i];if(!r)return;const {c,n:nm}=r.a,k=itemKey(c.id,nm),m=modeOf(c.id,nm),v=state.sel[k];
+    if(m==="w"){const kg=r.kg||(r.q||1);if(v)v.u=kgLabel(kgOf(v.u)+kg);else state.sel[k]={q:1,u:kgLabel(kg),t:Date.now()}}
+    else if(m==="g"){if(v)v.q+=r.q||1;else state.sel[k]={q:r.q||1,u:"حبة",g:1100,t:Date.now()}}
+    else{const u=r.u||c.unit;if(v){if(v.u===u)v.q+=r.q||1;else{v.q=r.q||1;v.u=u}}else state.sel[k]={q:r.q||1,u,t:Date.now()}}
+    n++});
+  save();render();$("#voiceModal").classList.remove("open");toast(n?`🎤 انضاف ${n} صنف`:"ما انضاف شي")});
 /* ---------- version & changelog ---------- */
 const CHANGELOG=[
+ ["1.13","30/11/2026",["⭐ المفضلة: نجمة جنب كل صنف، وقسم «المفضلة» تضيف منه كل أصنافك المعتادة بضغطة","📣 زر «رايح السوق»: رسالة واتساب جاهزة لأهلك عشان يضيفون اللي يحتاجونه","👤 مين أضاف ومين اشترى في القائمة المشتركة (حط اسمك من الإعدادات)","⚙️ الإعدادات: ترتيب الأقسام وإخفاؤها","🎤 الإضافة بالصوت: قول «كيلو طماطم وثلاث علب تونة» وتنضاف","🏙️ اختيار المدينة: محلات مقترحة للقطيف وسيهات والدمام والخبر","‹ › أزرار تمرير يمين ويسار في شريط الأقسام"]],
  ["1.12","30/11/2026",["إلغاء التحديد في قائمة «المختار» ما يحذف الصنف مباشرة: يطلع زر «حفظ الحذف» أو «تراجع»"]],
  ["1.11","30/11/2026",["إصلاح: اسم الصنف المختار يظهر كامل على الشاشات العريضة"]],
  ["1.10","30/11/2026",["🍲 اختيار طبخة وتنضاف مكوناتها حسب عدد الأشخاص (20 طبخة)","🔁 سجل المشتريات وتذكير بالأصناف اللي غالباً خلصت","🧾 آخر تاريخ شراء تحت كل صنف","⚡ التحديث التلقائي لآخر نسخة"]],
@@ -838,11 +1048,11 @@ const saveSync=()=>{try{localStorage.setItem(SYNC_KEY,JSON.stringify(sync))}catc
 let FB=null,db=null,unsub=null,pushT=null,netState="off",pendingRender=false;
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const J=o=>JSON.stringify(o===undefined?null:o);
-function shared(){return {sel:state.sel,custom:state.custom,pref:state.pref,lists:state.lists,hist:state.hist}}
+function shared(){return {sel:state.sel,custom:state.custom,pref:state.pref,lists:state.lists,hist:state.hist,fav:state.fav}}
 function diffMap(cur,base){const ch={};cur=cur||{};base=base||{};for(const k in cur)if(J(cur[k])!==J(base[k]))ch[k]=cur[k];for(const k in base)if(!(k in cur))ch[k]=null;return ch}
 function pendingLocal(){if(!sync.base)return null;const b=sync.base,s=shared();
-  const p={sel:diffMap(s.sel,b.sel)};for(const f of ["custom","pref","lists","hist"])if(J(s[f])!==J(b[f]||{}))p[f]=s[f];
-  return (Object.keys(p.sel).length||p.custom||p.pref||p.lists)?p:null}
+  const p={sel:diffMap(s.sel,b.sel)};for(const f of SF)if(J(s[f])!==J(b[f]||{}))p[f]=s[f];
+  return (Object.keys(p.sel).length||SF.some(f=>p[f]))?p:null}
 function newCode(){const a="abcdefghijkmnpqrstuvwxyz23456789";let s="";const r=crypto.getRandomValues(new Uint32Array(24));for(const x of r)s+=a[x%a.length];return s}
 function shareLink(){return PUBLIC_URL+"?l="+sync.code}
 function setNet(s){netState=s;const p=$("#syncPill");if(!p)return;
@@ -860,21 +1070,21 @@ async function push(){
   const p=pendingLocal();if(!p)return;
   const args=[];
   for(const k in p.sel)args.push(new FB.FieldPath("sel",k),p.sel[k]===null?FB.deleteField():p.sel[k]);
-  for(const f of ["custom","pref","lists","hist"])if(p[f])args.push(f,p[f]);
+  for(const f of SF)if(p[f])args.push(f,p[f]);
   args.push("ts",FB.serverTimestamp());
   const snap=clone(shared());
   try{await FB.updateDoc(FB.doc(db,"lists",sync.code),...args);
     // base moves forward only for what we sent
     for(const k in p.sel){if(p.sel[k]===null)delete sync.base.sel[k];else sync.base.sel[k]=clone(p.sel[k])}
-    for(const f of ["custom","pref","lists","hist"])if(p[f])sync.base[f]=clone(snap[f]);
+    for(const f of SF)if(p[f])sync.base[f]=clone(snap[f]);
     saveSync();setNet("on");
   }catch(e){console.warn("push",e);setNet(navigator.onLine?"err":"wait");setTimeout(schedulePush,5000)}
 }
 function applyRemote(d){
   const p=pendingLocal();
-  sync.base={sel:clone(d.sel),custom:clone(d.custom),pref:clone(d.pref),lists:clone(d.lists),hist:clone(d.hist)};saveSync();
-  state.sel=clone(d.sel);state.custom=clone(d.custom);state.pref=clone(d.pref);state.lists=clone(d.lists);state.hist=clone(d.hist);
-  if(p){for(const k in p.sel){if(p.sel[k]===null)delete state.sel[k];else state.sel[k]=p.sel[k]}for(const f of ["custom","pref","lists","hist"])if(p[f])state[f]=p[f];schedulePush()}
+  sync.base={sel:clone(d.sel),custom:clone(d.custom),pref:clone(d.pref),lists:clone(d.lists),hist:clone(d.hist),fav:clone(d.fav)};saveSync();
+  state.sel=clone(d.sel);state.custom=clone(d.custom);state.pref=clone(d.pref);state.lists=clone(d.lists);state.hist=clone(d.hist);state.fav=clone(d.fav);
+  if(p){for(const k in p.sel){if(p.sel[k]===null)delete state.sel[k];else state.sel[k]=p.sel[k]}for(const f of SF)if(p[f])state[f]=p[f];schedulePush()}
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   refreshUI();
 }
@@ -884,6 +1094,7 @@ function refreshUI(){
   render();
   if($("#modal").classList.contains("open")&&document.activeElement!==$("#msg")){setMsg();renderRecs()}
   if($("#listsModal").classList.contains("open"))renderLists();
+  if($("#goModal").classList.contains("open"))setGo();
 }
 main.addEventListener("focusout",()=>{if(pendingRender){pendingRender=false;setTimeout(()=>{if(!(document.activeElement&&main.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"))render();else pendingRender=true},50)}});
 async function connect(code,mode){ // mode: "create" | "join"
@@ -899,7 +1110,7 @@ async function connect(code,mode){ // mode: "create" | "join"
     if(!snap.exists()){setNet(sync.code===code?"err":"off");toast("الكود غير صحيح أو القائمة غير موجودة");return false}
     if(sync.code!==code){sync={code,base:null};} // fresh join: remote wins
     const d=snap.data();
-    if(!sync.base){sync.base={sel:{},custom:{},pref:{},lists:{},hist:{}};state.sel={};state.custom={};state.pref={};state.lists={};state.hist={}}
+    if(!sync.base){sync.base={sel:{},custom:{},pref:{},lists:{},hist:{},fav:{}};state.sel={};state.custom={};state.pref={};state.lists={};state.hist={};state.fav={}}
     applyRemote(d);
   }
   if(unsub)unsub();
@@ -921,6 +1132,7 @@ function renderSync(){
     el.innerHTML=`<p>هذي القائمة <b>مشتركة</b>. أي شخص يفتح الرابط هذا يشوف نفس القائمة ويعدّل عليها، وأي تأشير أو تعديل يوصل للثاني مباشرة.</p>
     <div class="linkbox" dir="ltr">${esc(link)}</div>
     <div class="acts"><button class="primary" id="sCopy">📋 نسخ الرابط</button><a class="wa" id="sWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("قائمة مشترياتنا المشتركة على Cart Mate 🛒\n"+link)}">إرسال الرابط واتساب</a></div>
+    ${myName()?"":`<p class="sub" style="color:var(--brand)">👤 حط اسمك من <button class="lnk" data-open="set" type="button">⚙️ الإعدادات</button> عشان يبان مين أضاف ومين اشترى.</p>`}
     <p class="sub">🔒 القائمة محمية بالكود الطويل اللي في الرابط — لا ترسله إلا للي تبيه يشوفها.</p>
     <button class="ghost" id="sOff" style="width:100%;margin-top:6px">فصل هذا الجهاز عن القائمة المشتركة</button>`;
   }else{
@@ -932,6 +1144,7 @@ function renderSync(){
   }
 }
 $("#syncBox").addEventListener("click",async e=>{
+  if(e.target.closest("[data-open=set]")){$("#syncModal").classList.remove("open");openSet();return}
   const id=e.target.id;
   if(id==="sNew"){e.target.disabled=true;const code=newCode();if(await connect(code,"create")){history.replaceState(null,"","?l="+code);toast("تم إنشاء القائمة المشتركة ✅")}else e.target.disabled=false}
   else if(id==="sJoinBtn"){const c=parseCode($("#sJoin").value);if(!c){toast("الصق الرابط أو الكود كامل");return}if(await connect(c,"join")){history.replaceState(null,"","?l="+c);toast("انضميت للقائمة المشتركة ✅")}}
