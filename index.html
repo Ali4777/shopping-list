@@ -145,6 +145,9 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .credit a{color:var(--brand);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
 .it.sel{grid-column:1/-1}.it.sel label{flex:1 1 100%;min-width:0}.it.sel .t{overflow:visible;white-space:normal}.it.sel .qty{margin-inline-start:auto}
 .it .t{overflow-wrap:anywhere}
+.it.pend{opacity:.55}.it.pend .t{text-decoration:line-through}
+.pendbar{position:fixed;inset-inline:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:35;display:none;align-items:center;gap:8px;background:var(--card);border:2px solid #c2410c;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:836px;margin:0 auto}
+.pendbar.show{display:flex}.pendbar span{flex:1;font-weight:700;font-size:.9rem}
 .lb{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
 .duebar{display:block;width:100%;margin-bottom:12px;padding:11px 14px;border-radius:14px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand);font:inherit;font-weight:700;text-align:start;cursor:pointer}
 .bdg{background:#c2410c;color:#fff;border-radius:999px;padding:0 6px;font-size:.72rem;margin-inline-start:2px}
@@ -193,6 +196,7 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 <main class="wrap" id="main"></main>
 <footer class="credit" dir="ltr">Created by <a href="https://www.linkedin.com/in/ali-almutleeg-4b5b35156/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg> Ali H. Almutleeg</a><button class="ver" id="verBtn" type="button"></button></footer>
 
+<div class="pendbar" id="pendBar"><span id="pendTxt"></span><button class="ghost sm" id="pendUndo" type="button">↩ تراجع</button><button class="primary sm danger" id="pendSave" type="button">🗑 حفظ الحذف</button></div>
 <div class="bar">
   <div class="wrap">
     <div class="sum">المختار: <b id="total">0</b> صنف <span class="sub" id="catsUsed"></span></div>
@@ -401,7 +405,8 @@ const KEY="aptShopList_v1";
 let state={sel:{},custom:{},closed:{},pref:{},lists:{},hist:{},shop:false};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sel)state=Object.assign(state,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){};schedulePush()};
-const openNotes=new Set();
+const openNotes=new Set(),pendRm=new Set();
+function updPend(){const b=document.getElementById("pendBar");if(!b)return;const n=pendRm.size;b.classList.toggle("show",n>0);if(n)document.getElementById("pendTxt").textContent=`ألغيت تحديد ${n} ${n>2&&n<11?"أصناف":"صنف"} — ما تنحذف إلا بعد الحفظ`}
 
 const cats=DATA.map(([id,em,name,items,unit])=>({id,em,name,unit,items:items.split("،").map(s=>s.trim()).filter(Boolean)}));
 const CBY=Object.fromEntries(cats.map(c=>[c.id,c]));
@@ -433,8 +438,9 @@ function itemHTML(c,n,nq){
   const k=itemKey(c.id,n),v=state.sel[k],isC=(state.custom[c.id]||[]).includes(n);
   let label=esc(n);
   if(nq){const i=norm(n).indexOf(nq);if(i>=0)label=esc(n.slice(0,i))+'<span class="hl">'+esc(n.slice(i,i+nq.length))+'</span>'+esc(n.slice(i+nq.length))}
-  return `<div class="it${v?" sel":""}${isC?" custom":""}" data-k="${esc(k)}">
-    <label><input type="checkbox"${v?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}${lastBuy(k)}</span></label>
+  const pd=pendRm.has(k);
+  return `<div class="it${v?" sel":""}${isC?" custom":""}${pd?" pend":""}" data-k="${esc(k)}">
+    <label><input type="checkbox"${v&&!pd?" checked":""}><span class="ic">${iconFor(n,c)}</span><span class="t">${label}${lastBuy(k)}</span></label>
     <button class="srch" type="button" aria-label="ابحث في المتاجر" title="ابحث في المتاجر">🔍</button>
     ${qtyHTML(c,n,v)}${exHTML(c,n,v)}</div>`;
 }
@@ -538,6 +544,8 @@ main.addEventListener("input",e=>{if(e.target.classList.contains("nt")){const it
 main.addEventListener("change",e=>{
   const it=e.target.closest(".it");if(!it)return;const k=it.dataset.k;
   if(e.target.type==="checkbox"){
+    if(!e.target.checked&&filterCat==="sel"&&state.sel[k]){pendRm.add(k);it.classList.add("pend");updPend();return}
+    if(e.target.checked&&pendRm.has(k)){pendRm.delete(k);it.classList.remove("pend");updPend();return}
     if(e.target.checked){const qi=it.querySelector(".qn"),us=it.querySelector("select.u"),gs=it.querySelector("select.g");state.sel[k]={q:qi?(parseFloat(qi.value)||1):1,u:us?us.value:"حبة",t:Date.now()};if(gs)state.sel[k].g=+gs.value}
     else delete state.sel[k];
     save();
@@ -687,6 +695,7 @@ function askConfirm(msg,ok,sub,alt){return new Promise(res=>{
 })}
 /* ---------- version & changelog ---------- */
 const CHANGELOG=[
+ ["1.12","30/11/2026",["إلغاء التحديد في قائمة «المختار» ما يحذف الصنف مباشرة: يطلع زر «حفظ الحذف» أو «تراجع»"]],
  ["1.11","30/11/2026",["إصلاح: اسم الصنف المختار يظهر كامل على الشاشات العريضة"]],
  ["1.10","30/11/2026",["🍲 اختيار طبخة وتنضاف مكوناتها حسب عدد الأشخاص (20 طبخة)","🔁 سجل المشتريات وتذكير بالأصناف اللي غالباً خلصت","🧾 آخر تاريخ شراء تحت كل صنف","⚡ التحديث التلقائي لآخر نسخة"]],
  ["1.09","30/11/2026",["أنواع الأرز البسمتي حسب الماركة (الشعلان، العائلة، الجوهرة وغيرها)","ملاحم جديدة: الفردان والطيب الطازج","مخابز جديدة: أبو السعود الحديث، أفران الحطب، بلو سكاي (منتجات بابا خباز)","السنان للعطور والعسل في العطارة"]],
@@ -706,6 +715,8 @@ $("#verBtn").addEventListener("click",()=>{
   $("#logList").innerHTML=CHANGELOG.map(([v,d,l])=>`<li><b>Ver ${v}</b><span>${d}</span><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></li>`).join("");
   $("#logModal").classList.add("open");
 });
+$("#pendSave").addEventListener("click",()=>{const n=pendRm.size;pendRm.forEach(k=>delete state.sel[k]);pendRm.clear();save();render();updPend();toast(`انحذف ${n} صنف من القائمة`)});
+$("#pendUndo").addEventListener("click",()=>{pendRm.clear();render();updPend();toast("تم التراجع ✔")});
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1900)}
 /* ---------- dishes (recipes) ---------- */
 // [cat, item, qty per 4 persons, unit, flags]  flags: p=usually at home (unchecked), f=fixed (no scaling)
