@@ -143,6 +143,8 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .danger{background:#c2410c!important}
 .credit{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 16px 18px}
 .credit a{color:var(--brand);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.it.sel{grid-column:1/-1}.it.sel label{flex:1 1 100%;min-width:0}.it.sel .t{overflow:visible;white-space:normal}.it.sel .qty{margin-inline-start:auto}
+.it .t{overflow-wrap:anywhere}
 .lb{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
 .duebar{display:block;width:100%;margin-bottom:12px;padding:11px 14px;border-radius:14px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand);font:inherit;font-weight:700;text-align:start;cursor:pointer}
 .bdg{background:#c2410c;color:#fff;border-radius:999px;padding:0 6px;font-size:.72rem;margin-inline-start:2px}
@@ -685,6 +687,7 @@ function askConfirm(msg,ok,sub,alt){return new Promise(res=>{
 })}
 /* ---------- version & changelog ---------- */
 const CHANGELOG=[
+ ["1.11","30/11/2026",["إصلاح: اسم الصنف المختار يظهر كامل على الشاشات العريضة"]],
  ["1.10","30/11/2026",["🍲 اختيار طبخة وتنضاف مكوناتها حسب عدد الأشخاص (20 طبخة)","🔁 سجل المشتريات وتذكير بالأصناف اللي غالباً خلصت","🧾 آخر تاريخ شراء تحت كل صنف","⚡ التحديث التلقائي لآخر نسخة"]],
  ["1.09","30/11/2026",["أنواع الأرز البسمتي حسب الماركة (الشعلان، العائلة، الجوهرة وغيرها)","ملاحم جديدة: الفردان والطيب الطازج","مخابز جديدة: أبو السعود الحديث، أفران الحطب، بلو سكاي (منتجات بابا خباز)","السنان للعطور والعسل في العطارة"]],
  ["1.08","29/11/2026",["رقم النسخة وسجل التحديثات"]],
