@@ -36,8 +36,8 @@ jobs:
                   applicationId "com.ali.shoppinglist"
                   minSdk 26
                   targetSdk 34
-                  versionCode 8
-                  versionName "1.12"
+                  versionCode 9
+                  versionName "1.13"
               }
               buildTypes { release { minifyEnabled false } }
               compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -67,6 +67,8 @@ jobs:
               <queries>
                   <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
                   <intent><action android:name="android.intent.action.SEND" /><data android:mimeType="text/plain" /></intent>
+                  <intent><action android:name="android.speech.RecognitionService" /></intent>
+                  <intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>
               </queries>
           </manifest>
           EOF
@@ -84,6 +86,7 @@ jobs:
           import android.net.NetworkCapabilities;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.speech.RecognizerIntent;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebResourceError;
           import android.webkit.WebResourceRequest;
@@ -91,6 +94,8 @@ jobs:
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import android.widget.Toast;
+          import java.util.ArrayList;
+          import org.json.JSONObject;
 
           public class MainActivity extends Activity {
               static final String HOME = "https://ali4777.github.io/shopping-list/";
@@ -145,6 +150,15 @@ jobs:
                   return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
               }
 
+              @Override
+              protected void onActivityResult(int req, int res, Intent data) {
+                  super.onActivityResult(req, res, data);
+                  if (req != 77) return;
+                  String t = "";
+                  if (res == RESULT_OK && data != null) { ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); if (r != null && !r.isEmpty()) t = r.get(0); }
+                  web.evaluateJavascript("window.onVoiceResult&&onVoiceResult(" + JSONObject.quote(t) + ")", null);
+              }
+
               @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
 
               @Override
@@ -157,6 +171,16 @@ jobs:
                   @JavascriptInterface public void copy(String t) {
                       ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                       cm.setPrimaryClip(ClipData.newPlainText("shopping", t));
+                  }
+                  @JavascriptInterface public void listen() {
+                      runOnUiThread(() -> {
+                          Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
+                          i.putExtra(RecognizerIntent.EXTRA_PROMPT, "قول الأغراض… مثال: كيلو طماطم وخبز");
+                          try { startActivityForResult(i, 77); }
+                          catch (ActivityNotFoundException e) { web.evaluateJavascript("window.onVoiceError&&onVoiceError('ما فيه خدمة تعرف على الصوت في الجوال')", null); }
+                      });
                   }
                   @JavascriptInterface public void share(String t) {
                       Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, t);
