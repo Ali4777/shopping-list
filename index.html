@@ -140,6 +140,8 @@ body.shopping header .search,body.shopping header .chips,body.shopping #toggleAl
 .slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .sl{display:flex;flex-direction:column;gap:2px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none}
 .sl b{font-size:.95rem}.sl span{font-size:.75rem;color:var(--muted)}.sl.map{border-style:dashed}
+.sl.deal{grid-column:1/-1;border-color:#e8590c;background:#fff4e6;color:#9a3412}.sl.deal span{color:#c2410c}
+.dl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.dl small{color:var(--muted)}.dl b{color:#e8590c;white-space:nowrap;font-size:.85rem}
 .csheet{max-width:420px}.csheet h2{font-size:1.05rem;line-height:1.6}
 .danger{background:#c2410c!important}
 .credit{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 16px 18px}
@@ -208,6 +210,7 @@ body.shopping .chipsw{display:none}
       </div>
       <div class="hbtns">
         <button class="iconbtn" id="dishBtn" title="اختيار طبخة">🍲 طبخات</button>
+        <button class="iconbtn" id="dealBtn" title="العروض والتخفيضات">🔥 العروض</button>
         <button class="iconbtn" id="goBtn" title="بلّغ أهلك إنك رايح السوق">📣 رايح السوق</button>
         <button class="iconbtn" id="histBtn" title="سجل المشتريات والتذكير">🔁 السجل</button>
         <button class="iconbtn" id="syncBtn" title="مشاركة القائمة">🔗 مشاركة</button>
@@ -282,6 +285,16 @@ body.shopping .chipsw{display:none}
       <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
     </div>
     <div id="syncBox"></div>
+  </div>
+</div>
+<div class="modal" id="dealModal">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>🔥 العروض في <span id="dealCity"></span></h2>
+      <button class="ghost" data-close style="padding:6px 12px">إغلاق</button>
+    </div>
+    <p class="sub">العروض من موقع D4D (دي فور دي)، وتتحدث عندهم يومياً. اضغط أي رابط ويفتح لك الأسعار والخصومات.</p>
+    <div id="dealBody"></div>
   </div>
 </div>
 <div class="modal" id="storeModal">
@@ -801,7 +814,7 @@ function searchTerm(k){const [cid,...r]=k.split("|"),n=r.join("|"),v=state.sel[k
 function openStores(k){
   const bv=state.sel[k]&&state.sel[k].b,t=(bv?bv+" ":"")+searchTerm(k),q=encodeURIComponent(t);
   $("#storeQ").textContent="«"+t+"»";
-  $("#storeList").innerHTML=SHOPS.map(s=>s.u
+  $("#storeList").innerHTML=`<a class="sl deal" href="${d4dSearch(t)}" target="_blank" rel="noopener"><b>🔥 عروض «${esc(t)}» في ${esc(cityName())}</b><span>يقارن أسعار وخصومات المحلات من D4D ↗</span></a>`+SHOPS.map(s=>s.u
     ?`<a class="sl" href="${s.u}${q}" target="_blank" rel="noopener"><b>${s.n}</b><span>بحث في المتجر ↗</span></a>`
     :`<a class="sl map" href="https://www.google.com/maps/search/${encodeURIComponent(s.m.replace("القطيف",cityName()))}" target="_blank" rel="noopener"><b>${s.n}</b><span>📍 ما عنده بحث أونلاين — يفتح الفروع</span></a>`).join("");
   $("#storeModal").classList.add("open");
@@ -828,6 +841,23 @@ $("#setCats").addEventListener("click",e=>{const b=e.target.closest("button");if
   else{const h=hiddenSet();h.has(id)?h.delete(id):h.add(id);LS_SET.hide=[...h];if(filterCat===id)filterCat="all"}
   saveSet();renderSetCats();render()});
 $("#setReset").addEventListener("click",()=>{delete LS_SET.order;delete LS_SET.hide;saveSet();renderSetCats();render();toast("رجع الترتيب الافتراضي")});
+/* ---------- deals (D4D links) ---------- */
+const D4D_CITY={qatif:"qatif",saihat:"saihat",dammam:"dammam",khobar:"al-khobar"};
+const d4d=p=>"https://d4donline.com/ar/saudi-arabia/"+D4D_CITY[city()]+p;
+const d4dSearch=t=>d4d("/products?search="+encodeURIComponent(t));
+const D4D_STORES=[["هايبر بنده",70],["لولو",63],["العثيم",72],["أسواق المنتزه",220],["مزايا",666],["المزرعة",101],["أسواق رامز",88],["أسواق النخبة",471],["النهدي",665],["صيدلية المتحدة",654]];
+function openDeals(){
+  $("#dealCity").textContent=cityName();
+  const ks=Object.keys(state.sel).filter(k=>!state.sel[k].done);
+  const its=ks.map(k=>{const v=state.sel[k];return {k,t:(v.b?v.b+" ":"")+searchTerm(k)}});
+  $("#dealBody").innerHTML=`<a class="sl deal" href="${d4d("/offers")}" target="_blank" rel="noopener"><b>📰 كل الكتالوجات والعروض في ${esc(cityName())}</b><span>بنده، لولو، العثيم، المنتزه، مزايا… ↗</span></a>
+    <h3 style="margin:14px 0 6px;font-size:.95rem">🏪 عروض محل معيّن</h3>
+    <div class="slist">${D4D_STORES.map(([n,id])=>`<a class="sl" href="${d4d("/offers/url-fragment-"+id)}" target="_blank" rel="noopener"><b>${n}</b><span>الكتالوج الحالي ↗</span></a>`).join("")}</div>
+    <h3 style="margin:14px 0 6px;font-size:.95rem">🛒 عروض أصناف قائمتك${its.length?` (${its.length})`:""}</h3>
+    ${its.length?its.map(x=>`<a class="dl" href="${d4dSearch(x.t)}" target="_blank" rel="noopener"><span>${esc(x.t)}</span><b>شوف العروض ↗</b></a>`).join(""):`<p class="sub">اختار أصناف في القائمة، وتطلع هنا مع رابط عروض كل صنف.</p>`}`;
+  $("#dealModal").classList.add("open");
+}
+$("#dealBtn").addEventListener("click",openDeals);
 /* ---------- "I'm going to the market" ---------- */
 let goPlace="السوق";
 function setGo(){
@@ -916,6 +946,7 @@ $("#vAdd").addEventListener("click",()=>{let n=0;
   save();render();$("#voiceModal").classList.remove("open");toast(n?`🎤 انضاف ${n} صنف`:"ما انضاف شي")});
 /* ---------- version & changelog ---------- */
 const CHANGELOG=[
+ ["1.17","01/12/2026",["🔥 زر «العروض»: كتالوجات المحلات في مدينتك، وعروض كل محل، ورابط عروض لكل صنف في قائمتك (من D4D)","🔍 نافذة البحث عن صنف صار أولها «عروض الصنف» يقارن الأسعار والخصومات بين المحلات"]],
  ["1.16","01/12/2026",["🏷️ اختيار الماركة: الأصناف المعلّبة والمغلّفة صار لها قائمة «الماركة» فيها الشركات اللي تبيعها فعلاً (من بيانات بنده)","🔍 تقدر تبحث باسم الشركة، مثل «المراعي» أو «العلالي»، ويطلع لك كل أصنافها","🔍 زر البحث في المتاجر يبحث بالماركة اللي اخترتها","🥬 الخضار والفواكه واللحوم والحبوب بدون ماركة"]],
  ["1.15","01/12/2026",["🍚 أنواع الأرز صارت داخل «أرز بسمتي»: تختار الصنف (الشعلان، أبو كاس، المهيدب…) من قائمة النوع","🔍 البحث باسم النوع (مثلاً «أبو كاس») يطلع لك أرز بسمتي"]],
  ["1.14","30/11/2026",["إصلاح اتجاه أسهم التمرير ‹ › في شريط الأقسام"]],
